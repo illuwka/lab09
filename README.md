@@ -50,7 +50,7 @@ docker compose -f compose.yaml -f compose.dev.yaml up --build
 
 ### Образи та журнали
 
-`Dockerfile` має стадії `builder` і `runtime`: залежності збираються у wheel-файли, а фінальний образ `python:3.12-slim` містить лише production-залежності та працює від непривілейованого користувача `app`. Nginx використовує `nginx:alpine`. Після побудови локальний розмір, який залежить від архітектури та версії базового образу, показує команда:
+`Dockerfile` має стадії `builder` і `runtime`: залежності збираються у wheel-файли, а фінальний образ `python:3.12-slim` містить лише production-залежності та працює від непривілейованого користувача `app`. Фактичний розмір зібраного образу `loq-market-web:local` — **227 MB** (`58.1 MB` content size). Nginx використовує `nginx:alpine`. Локальний розмір образів показує команда:
 
 ```bash
 docker images loq-market-web:local
@@ -114,11 +114,11 @@ curl -fsS http://localhost/health
 
 ## Команда
 
-| Учасник | Роль | Внесок у ЛР №7 | GitHub |
+| Учасник | Роль | Внесок у ЛР №7–8 | GitHub |
 |---|---|---|---|
-| Прадійчук Ілля Миколайович | Teamlead | Налаштування `pytest.ini` і `requirements.txt`, fixture `client` у `tests/conftest.py` з тимчасовою БД, 7 позитивних integration-тестів у `tests/test_api.py`, CI workflow `.github/workflows/tests.yml` | https://github.com/illuwka |
-| Завиднюк Влад Володимирович | Developer | Рефакторинг функцій валідації та парсингу (`routes/api_common.py`, `routes/api_v2.py`, `routes/shop.py`), unit-тести у `tests/test_validators.py` (11 функцій, 71 параметризований кейс за схемою AAA) | https://github.com/flavour676767 |
-| Біскій Давид Анатолійович | QA | 8 негативних і крайових integration-тестів у `tests/test_api.py` (`400`, `404`), вимірювання покриття `pytest-cov`, скріншоти/логи в `lab-reports/screenshots/` та звіт `TESTING.md` | https://github.com/Crunqz |
+| Прадійчук Ілля Миколайович | Teamlead | **ЛР №7:** `pytest.ini`, `requirements.txt`, fixture `client` у `tests/conftest.py`, 7 позитивних тестів у `tests/test_api.py`, CI `.github/workflows/tests.yml`. **ЛР №8:** підготовка `app.py` (конфігурація через змінні середовища, `/health`), `.env.example`, `.gitignore`, базовий backup SQLite. | https://github.com/illuwka |
+| Завиднюк Влад Володимирович | Developer | **ЛР №7:** рефакторинг валідаторів/парсерів, 71 unit-кейс у `tests/test_validators.py`. **ЛР №8:** multi-stage `Dockerfile`, `compose.yaml` та `compose.dev.yaml`, Nginx reverse proxy (`nginx/default.conf`), ротація логів, скрипти `scripts/db_backup.sh` і `scripts/sqlite_backup.py`, розділ документації з контейнеризації. | https://github.com/flavour676767 |
+| Біскій Давид Анатолійович | QA | **ЛР №7:** 8 негативних/крайових integration-тестів у `tests/test_api.py`, покриття `pytest-cov`, скріншоти/логи та `TESTING.md`. **ЛР №8:** початкова Docker-конфігурація та розширення каталогу товарів у `seed_data.py`. | https://github.com/Crunqz |
 
 Група: **ІПЗ-22**
 
@@ -231,5 +231,9 @@ curl -fsS http://localhost/health
 ---
 
 ## Висновки
+
+### ЛР №8
+Застосунок **LOQ Market** контейнеризовано за допомогою багатоетапного `Dockerfile` на базі `python:3.12-slim` (розмір образу `loq-market-web:local` — **227 MB**, content size — **58.1 MB**) із запуском через **Gunicorn** під непривілейованим користувачем `app`. Налаштовано production (`compose.yaml` з **Nginx** reverse proxy, роздачею статики, health check `/health`, ротацією логів та іменованим volume `sqlite_data`) і development (`compose.dev.yaml`) середовища, а також скрипти резервного копіювання й відновлення SQLite.
+### ЛР №7
 
 У ході лабораторної роботи №7 для вебзастосунку **LOQ Market** реалізовано повний набір автоматизованих тестів на базі **pytest**: 71 unit-кейс для валідаторів та парсерів (із застосуванням `@pytest.mark.parametrize` і схеми AAA) та 15 integration-тестів для REST API з ізольованою тимчасовою SQLite-базою через fixture `client`. Налаштовано вимірювання покриття через `pytest-cov`, підготовлено документацію у `TESTING.md` та автоматизовано запуск тестів у GitHub Actions.
