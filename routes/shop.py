@@ -36,24 +36,16 @@ def shop():
 
     price_min, _ = parse_optional_nonnegative_float(request.args.get("price_min", ""))
     price_max, _ = parse_optional_nonnegative_float(request.args.get("price_max", ""))
-    products = [
-        product
-        for product in all_products
-        if (not query or query.casefold() in f"{product['weapon']} {product['skin']} {product['quality']}".casefold())
-        and (not weapon or product["weapon"] == weapon)
-        and (not quality or product["quality"] == quality)
-        and (selected_category is None or product["category_id"] in category_ids)
-        and (availability != "in_stock" or product["stock"] > 0)
-        and (price_min is None or product["price"] >= price_min)
-        and (price_max is None or product["price"] <= price_max)
-    ]
-
-    if sort == "price_asc":
-        products.sort(key=lambda product: (product["price"], product["weapon"], product["skin"]))
-    elif sort == "price_desc":
-        products.sort(key=lambda product: (-product["price"], product["weapon"], product["skin"]))
-    elif sort == "name":
-        products.sort(key=lambda product: (product["weapon"].casefold(), product["skin"].casefold()))
+    products = models.get_products(
+        query=query or None,
+        weapon=weapon or None,
+        quality=quality or None,
+        category_ids=category_ids if selected_category is not None else None,
+        in_stock=(availability == "in_stock"),
+        price_min=price_min,
+        price_max=price_max,
+        sort=sort,
+    )
 
     return render_template(
         "shop.html",

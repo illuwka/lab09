@@ -117,13 +117,12 @@ def inject_user_navigation():
 
 @app.route("/")
 def home():
-    products = [product for product in models.get_products() if product["image_url"]]
-    roulette_prizes = [product for product in products if float(product["price"]) <= 50]
+    roulette_prizes = models.get_roulette_prizes(max_price=50.0, limit=8)
     latest_wins = models.get_user_roulette_wins(g.current_user["id"]) if g.current_user else []
     roulette_csrf_token = session.setdefault("roulette_csrf_token", secrets.token_urlsafe(32)) if g.current_user else ""
     return render_template(
         "home.html",
-        roulette_showcase=roulette_prizes[:8],
+        roulette_showcase=roulette_prizes,
         roulette_latest_win=latest_wins[0] if latest_wins else None,
         roulette_wins=latest_wins,
         roulette_csrf_token=roulette_csrf_token,
@@ -148,10 +147,7 @@ def roulette_spin():
         return redirect(url_for("home") + "#roulette")
     session.pop("roulette_csrf_token", None)
 
-    prizes = [
-        product for product in models.get_products()
-        if product["image_url"] and float(product["price"]) <= 50
-    ]
+    prizes = models.get_roulette_prizes(max_price=50.0)
     if not prizes:
         flash("Зараз немає скінів для рулетки. Спробуй пізніше.", "error")
         return redirect(url_for("home") + "#roulette")

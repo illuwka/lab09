@@ -33,7 +33,12 @@ def get_categories():
 
 
 def get_category(category_id):
-    return next((category for category in get_categories() if category["id"] == category_id), None)
+    """Повертає категорію за її ID точковим SQL-запитом."""
+    row = get_db().execute(
+        "SELECT id, name, parent_id FROM categories WHERE id = ?",
+        (category_id,),
+    ).fetchone()
+    return dict(row) if row else None
 
 
 def save_category(category_id, name, parent_id=None):
@@ -94,14 +99,82 @@ def delete_category(category_id):
     return True
 
 
-def get_products():
-    return get_db().execute("""
+def get_products(
+    query=None,
+    weapon=None,
+    quality=None,
+    category_ids=None,
+    in_stock=False,
+    price_min=None,
+    price_max=None,
+    sort="default",
+):
+    """Повертає список товарів із фільтрацією та сортуванням на рівні SQL."""
+    clauses = []
+    params = []
+
+    if query:
+        like_pattern = f"%{query}%"
+        clauses.append("(p.weapon LIKE ? OR p.skin LIKE ? OR p.quality LIKE ?)")
+        params.extend([like_pattern, like_pattern, like_pattern])
+    if weapon:
+        clauses.append("p.weapon = ?")
+        params.append(weapon)
+    if quality:
+        clauses.append("p.quality = ?")
+        params.append(quality)
+    if category_ids is not None:
+        if not category_ids:
+            return []
+        placeholders = ",".join("?" for _ in category_ids)
+        clauses.append(f"p.category_id IN ({placeholders})")
+        params.extend(category_ids)
+    if in_stock:
+        clauses.append("p.stock > 0")
+    if price_min is not None:
+        clauses.append("p.price >= ?")
+        params.append(price_min)
+    if price_max is not None:
+        clauses.append("p.price <= ?")
+        params.append(price_max)
+
+    where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    order_map = {
+        "price_asc": "p.price ASC, p.weapon ASC, p.skin ASC",
+        "price_desc": "p.price DESC, p.weapon ASC, p.skin ASC",
+        "name": "p.weapon COLLATE NOCASE ASC, p.skin COLLATE NOCASE ASC",
+    }
+    order_sql = order_map.get(sort, "p.id ASC")
+
+    return get_db().execute(
+        f"""
         SELECT p.id, p.weapon, p.skin, p.quality, p.price, p.image_url, p.stock,
                p.category_id, c.name AS category_name
         FROM products p
         LEFT JOIN categories c ON c.id = p.category_id
-        ORDER BY p.id
-    """).fetchall()
+        {where_sql}
+        ORDER BY {order_sql}
+        """,
+        tuple(params),
+    ).fetchall()
+
+
+def get_roulette_prizes(max_price=50.0, limit=None):
+    """Повертає скіни для рулетки з непустим зображенням та ціною до max_price."""
+    limit_sql = "LIMIT ?" if limit is not None else ""
+    params = (max_price, limit) if limit is not None else (max_price,)
+    return get_db().execute(
+        f"""
+        SELECT p.id, p.weapon, p.skin, p.quality, p.price, p.image_url, p.stock,
+               p.category_id, c.name AS category_name
+        FROM products p
+        LEFT JOIN categories c ON c.id = p.category_id
+        WHERE p.image_url != '' AND p.price <= ?
+        ORDER BY p.id ASC
+        {limit_sql}
+        """,
+        params,
+    ).fetchall()
 
 
 def get_favorite_product_ids(user_id):

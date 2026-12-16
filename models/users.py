@@ -1,14 +1,32 @@
 """CRUD-операції та автентифікація користувачів."""
 import sqlite3
 
+from flask import current_app
 from werkzeug.security import check_password_hash
 
 from .db import get_db
 from .orders import get_user_orders
 
+_has_admin_cache: dict[str, bool] = {}
+
+
+def invalidate_has_admin_cache(db_path=None):
+    """Скидає кеш наявності адміністратора для поточної або вказаної БД."""
+    if db_path is None:
+        _has_admin_cache.pop(current_app.config["DATABASE"], None)
+    else:
+        _has_admin_cache.pop(db_path, None)
+
 
 def has_admin():
-    return get_db().execute("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1").fetchone() is not None
+    """Перевіряє наявність хоча б одного адміністратора (з кешуванням у пам'яті)."""
+    db_path = current_app.config["DATABASE"]
+    cached = _has_admin_cache.get(db_path)
+    if cached is not None:
+        return cached
+    exists = get_db().execute("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1").fetchone() is not None
+    _has_admin_cache[db_path] = exists
+    return exists
 
 
 def _account_fields(name, email, password):
@@ -59,6 +77,7 @@ def create_initial_admin(name, email, password):
             )
             user_id = cursor.lastrowid
         db.commit()
+        invalidate_has_admin_cache()
         return user_id
     except Exception:
         db.rollback()
@@ -175,6 +194,7 @@ def delete_user(user_id):
         db.execute("DELETE FROM orders WHERE user_id = ?", (user_id,))
         db.execute("DELETE FROM users WHERE id = ?", (user_id,))
         db.commit()
+        invalidate_has_admin_cache()
         return True
     except Exception:
         db.rollback()
