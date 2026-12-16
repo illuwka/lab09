@@ -1,235 +1,152 @@
-# LOQ Market (Лабораторні роботи №7–8 — Тести та контейнеризація)
+# LOQ Market — Інтернет-магазин скінів CS2 (Лабораторна робота №9)
 
-Вебзастосунок магазину скінів Counter-Strike 2 **LOQ Market** використовує **Flask**, **SQLite**, **pytest** та **Docker Compose**. Тести запускаються в **GitHub Actions**, а production-схема розгортає Gunicorn за Nginx reverse proxy.
+**LOQ Market** — повнофункціональний вебзастосунок онлайн-магазину скінів Counter-Strike 2 на **Flask** та **SQLite** із клієнтським каталогом, системою замовлень і промокодів, адмін-панеллю, віртуальною рулеткою, версіонованим REST API (v1/v2 + Swagger UI), автотестами `pytest` та підтримкою Docker Compose.
 
-## Контейнеризація: Nginx, Flask та SQLite
+- **Публічний застосунок (PythonAnywhere):** https://ilwka.pythonanywhere.com/
+- **Репозиторій GitHub:** https://github.com/illuwka/lab09
+- **Документація проєкту:** [`docs/README.md`](docs/README.md)
 
-### Архітектура
+---
+
+## Команда (група ІПЗ-22)
+
+| Учасник | Роль | GitHub |
+|---|---|---|
+| Прадійчук Ілля Миколайович | Teamlead | https://github.com/illuwka |
+| Завиднюк Влад Володимирович | Developer | https://github.com/flavour676767 |
+| Біскій Давид Анатолійович | QA | https://github.com/Crunqz |
+
+---
+
+## 1. Опис проєкту та його призначення
+
+LOQ Market вирішує задачу зручного пошуку, фільтрації, порівняння та оформлення замовлень на ігрові скіни CS2, а також надає адміністраторам повний контроль над каталогом, категоріями, замовленнями, промокодами, користувачами та відгуками. Крім веб-інтерфейсу, застосунок надає документований REST API для зовнішньої інтеграції.
+
+---
+
+## 2. Технологічний стек та обґрунтування вибору
+
+| Компонент | Технологія | Обґрунтування вибору |
+|---|---|---|
+| **Backend** | Python 3.12+, Flask 3.1.3 | Легкий та гнучкий фреймворк із Blueprint-модульністю та швидкою розробкою REST API |
+| **База даних** | SQLite 3 (`sqlite3`) | Не потребує окремого сервера БД, проста міграція, підтримка транзакцій і зовнішніх ключів |
+| **API & Docs** | Flasgger 0.9.7.1, Flask-CORS 6.0.5 | Автоматична генерація інтерактивної документації Swagger UI (`/apidocs/`) |
+| **Frontend** | HTML5, Jinja2, CSS3, Tailwind CSS v4 (CDN), Vanilla JS | Швидке прототипування адаптивного UI, підтримка світлої/темної теми |
+| **Production** | Gunicorn 23.0.0, Nginx, Docker Compose, PythonAnywhere | Надійна багатопотокова обробка запитів та ізольоване розгортання |
+| **Тестування та CI** | pytest 9.2.0, pytest-cov 7.1.0, GitHub Actions | Повна автоматизація unit- та integration-тестів при кожному коміті в `main` |
+
+---
+
+## 3. Архітектура системи
 
 ```mermaid
-flowchart LR
-    Client[Браузер] -->|HTTP :80| Nginx[Nginx]
-    Nginx -->|запити застосунку| Web[Gunicorn / Flask :5000]
-    Nginx -->|/static/* з /app/static/| Static[Статичні файли]
-    Web -->|/app/data/database.db| DB[(Іменований volume sqlite_data)]
+flowchart TB
+    Client["Браузер / Клієнт API"] -->|HTTPS / HTTP| Proxy["Nginx / WSGI (PythonAnywhere)"]
+    Proxy -->|"/static/*"| Static["Статичні файли (static/)"]
+    Proxy -->|"Динамічні запити"| Flask["Flask Application (app.py)"]
+    Flask --> Routes["Blueprints (routes/: shop, auth, admin, feedback, api, api_v2)"]
+    Routes --> Models["Шар даних (models/: catalog, orders, users, feedback, roulette)"]
+    Models --> DB[("SQLite DB")]
 ```
 
-Nginx приймає HTTP на порті `80`, передає запити застосунку сервісу `web:5000`, а файли `/static/...` читає безпосередньо з `/app/static/`. Flask працює через Gunicorn у production. SQLite зберігається в іменованому Docker volume `sqlite_data`, тому переживає перезапуск і `docker compose down`.
+Детальний опис архітектури, структури проєкту та ER-діаграма бази даних (9 таблиць) наведені у [`docs/architecture.md`](docs/architecture.md).
 
-### Запуск production
+---
 
-Потрібні Docker Engine та плагін `docker compose`.
+## 4. Реалізований функціонал
+
+### Для покупців
+- **Каталог (`/shop`):** пошук за назвою/зброєю/якістю, фільтрація за деревом категорій, зброєю, якістю, наявністю, діапазоном цін, сортування (`price_asc`, `price_desc`, `name`).
+- **Акаунт та автентифікація (`/register`, `/login`, `/account`):** реєстрація, вхід, перегляд історії замовлень та виграшів.
+- **Обране (`/favorites`):** збереження вподобаних скінів.
+- **Оформлення замовлень (`/shop/<id>/order`):** перевірка залишку на складі, автоматичне застосування активних промокодів, перерахунок суми та знижки.
+- **Віртуальна рулетка (`/`, `/roulette/spin`):** одне безкоштовне обертання на акаунт для скінів до `$50` із CSRF-захистом.
+- **Зворотний зв'язок (`/contacts`)** та **інтерактивне API-демо (`/api-demo`)**.
+
+### Для адміністраторів (`/admin/*`)
+- Первинне налаштування адміністратора (`/setup/admin`).
+- Керування товарами та ієрархією категорій (`/admin/products`).
+- Керування замовленнями та зміна їхніх статусів (`/admin/orders`).
+- Створення та налаштування промокодів зі знижкою, терміном дії та лімітом використань (`/admin/promocodes`).
+- Керування користувачами та ролями (`/admin/users`), перегляд і видалення відгуків (`/admin/feedback`).
+
+### REST API
+- **API v1** (`/api/*`, `/api/v1/*`) та **API v2** (`/api/v2/*`) з пагінацією, фільтрацією, валідацією та структурованими помилками.
+- **Swagger UI:** `/apidocs/` (специфікації `/apispec_v1.json`, `/apispec_v2.json`).
+- Детальна специфікація: [`docs/api.md`](docs/api.md).
+
+---
+
+## 5. Що зроблено в межах Лабораторної роботи №9
+
+### Оптимізація продуктивності Backend, БД та Frontend
+1. **Перенесення фільтрації та сортування каталогу в SQL** ([`models/catalog.py`](models/catalog.py), [`routes/shop.py`](routes/shop.py)): `get_products()` формує параметризовані `WHERE` та `ORDER BY` безпосередньо в SQLite замість фільтрації всього каталогу в Python.
+2. **Індекси бази даних для каталогу** ([`models/db.py`](models/db.py)): додано `idx_products_category_id` на `products(category_id)` та `idx_products_price` на `products(price)` для прискорення SQL-фільтрації та сортування.
+3. **Оптимізація вибірки для головної сторінки** ([`app.py`](app.py)): додано `get_roulette_prizes(max_price=50.0, limit=8)`, щоб не завантажувати весь каталог на `/`.
+4. **Точковий запит для категорій** ([`models/catalog.py`](models/catalog.py)): `get_category(category_id)` виконує `SELECT ... WHERE id = ?` замість побудови всього дерева категорій.
+5. **Кешування `has_admin()` у пам’яті** ([`models/users.py`](models/users.py)): усунено зайвий SQL-запит із контекст-процесора `inject_user_navigation()` на кожному HTTP-запиті; кеш автоматично інвалідується при зміні користувачів.
+6. **Frontend та мережева оптимізація:** у [`templates/shop.html`](templates/shop.html) (а також `home.html`, `favorites.html`, `account.html`) увімкнено `loading="lazy"` для зображень товарів, а в [`nginx/default.conf`](nginx/default.conf) активовано `gzip`-стиснення (`text/plain`, `text/css`, `application/javascript`, `application/json`, `image/svg+xml`).
+
+### Покращення UI/UX та безпеки
+- Світла та темна тема інтерфейсу (`localStorage`), швидкий пошук, адаптивна навігація.
+- Розділення доступу за ролями (`@app.before_request`), CSRF-захист форми рулетки (`hmac.compare_digest`), сувора валідація типів та меж значень в API (`routes/api_common.py`).
+
+### Очищення репозиторію та комплексна документація
+- Оновлено [`.gitignore`](.gitignore) (виключено `.coverage`, `.vscode/`, `.pytest_cache/`, `htmlcov/`, `*.sqlite`, `.env.*`), прибрано зайві локальні файли з трекінгу Git.
+- Створено комплексну документацію у папці [`docs/`](docs/README.md):
+  - [`docs/architecture.md`](docs/architecture.md) — архітектура, ER-діаграма БД, оптимізації;
+  - [`docs/api.md`](docs/api.md) — повний опис REST API v1/v2 із прикладами `curl`;
+  - [`docs/user-guide.md`](docs/user-guide.md) — інструкція користувача та адміністратора;
+  - [`docs/deployment.md`](docs/deployment.md) — встановлення, Docker, бекапи SQLite, хмарне розгортання та тести.
+
+---
+
+## 6. Технічні виклики та їх вирішення
+
+- **Перезапис `app.py` на PythonAnywhere:** під час створення Web App через майстер Flask стандартний шаблон замінив `app.py`. Проблему вирішено відновленням файлу з Git (`git checkout -- app.py`) та налаштуванням `/var/www/ilwka_pythonanywhere_com_wsgi.py` на імпорт `from app import app as application`.
+- **Ефективність SQLite під навантаженням:** відмовилися від вибірки всіх рядків у Python на користь SQL-фільтрації, точкових запитів та кешування `has_admin()`.
+- **Міграція схеми замовлень без втрати даних:** у [`models/db.py`](models/db.py) реалізовано автоматичне перенесення застарілої таблиці `orders` у нормалізовані `orders` + `order_items`.
+
+---
+
+## 7. Тестування
+
+Усі тести проходять успішно на ізольованій тимчасовій SQLite-базі (`tests/conftest.py`):
+
+- **`pytest -q`:** **86 passed** (71 параметризований unit-кейс у [`tests/test_validators.py`](tests/test_validators.py) + 15 integration-тестів API у [`tests/test_api.py`](tests/test_api.py)).
+- **CI (GitHub Actions):** workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) автоматично запускає `pytest -v --cov=app --cov-report=term-missing` на `push` та `pull_request` у `main`.
+- Детальний звіт: [`TESTING.md`](TESTING.md).
+
+---
+
+## 8. Швидкий старт
+
+### Локальний запуск
 
 ```bash
-git clone https://github.com/illuwka/lab08.git
-cd lab08
+git clone https://github.com/illuwka/lab09.git
+cd lab09
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+FLASK_DEBUG=1 python app.py
+```
+
+Після запуску сайт доступний на `http://127.0.0.1:5000/`, Swagger UI — на `http://127.0.0.1:5000/apidocs/`.
+
+### Запуск у Docker Compose (Production)
+
+```bash
 cp .env.example .env
-python3 -c 'import secrets; print(secrets.token_urlsafe(48))'
-```
-
-Скопіюйте згенерований секрет у `SECRET_KEY` файлу `.env`, потім запустіть стек:
-
-```bash
+# Задайте надійний SECRET_KEY у файлі .env
 docker compose up --build -d
-docker compose ps
-curl -fsS http://localhost/health
-curl -I http://localhost/static/js/api-demo.js
-```
-
-Сайт доступний на `http://localhost/`. `web` не публікує порт назовні — до нього звертається Nginx усередині Compose-мережі. Health check сервісу `web` перевіряє `/health`, включно з доступом до SQLite; Nginx запускається після того, як `web` стане healthy.
-
-### Запуск dev
-
-Dev-конфігурація монтує вихідний код для автоматичного перезавантаження Flask і додатково відкриває його на `127.0.0.1:5000`. Nginx на порті `80` залишається доступним:
-
-```bash
-docker compose -f compose.yaml -f compose.dev.yaml up --build
-```
-
-Відкрийте `http://localhost:5000/` для Flask dev server або `http://localhost/` через Nginx. Завершення `Ctrl+C` зупиняє foreground-запуск.
-
-### Образи та журнали
-
-`Dockerfile` має стадії `builder` і `runtime`: залежності збираються у wheel-файли, а фінальний образ `python:3.12-slim` містить лише production-залежності та працює від непривілейованого користувача `app`. Nginx використовує `nginx:alpine`. Після побудови локальний розмір, який залежить від архітектури та версії базового образу, показує команда:
-
-```bash
-docker images loq-market-web:local
-docker images nginx:alpine
-```
-
-Обидва сервіси записують stdout/stderr у Docker `json-file` з ротацією `10m` і трьома файлами. Перегляд журналів:
-
-```bash
-docker compose logs -f web nginx
-```
-
-### Сервіси, змінні та сховище
-
-| Частина | Налаштування |
-|---|---|
-| `web` | Flask + Gunicorn, внутрішній порт `5000`, health check `/health`, перезапуск `unless-stopped` |
-| `nginx` | `nginx:alpine`, публічний порт `80`, proxy до `web:5000`, пряма роздача `/static/` з `/app/static/` |
-| `sqlite_data` | Named volume, змонтований у `web:/app/data`; містить `/app/data/database.db` |
-| `SECRET_KEY` | Секрет Flask-сесій; зберігається лише у локальному `.env` |
-| `FLASK_DEBUG` | `0` у production; dev overlay вмикає `1` |
-| `DATABASE_PATH` | Шлях до SQLite всередині контейнера, за замовчуванням `/app/data/database.db` |
-
-Звичайний `docker compose down` зберігає БД. Команда `docker compose down -v` видаляє `sqlite_data` разом із БД — використовуйте її лише коли дані більше не потрібні.
-
-### Резервне копіювання та відновлення SQLite
-
-Створення копії виконує SQLite Online Backup API, тому копія узгоджена навіть під час роботи застосунку. Файл потрапляє у локальний каталог `backups/`, який ігнорується Git:
-
-```bash
-./scripts/db_backup.sh check
-./scripts/db_backup.sh backup
-```
-
-Щоб відновити копію, вкажіть її шлях. Скрипт зупинить `web`, перевірить цілісність SQLite, атомарно замінить файл у volume та знову запустить сервіс:
-
-```bash
-./scripts/db_backup.sh restore ./backups/database_YYYYMMDD_HHMMSS.db
-docker compose ps
 curl -fsS http://localhost/health
 ```
 
-Зберігайте резервні копії поза хостом з Compose та періодично перевіряйте відновлення на окремому середовищі.
-
-### Перевірка після запуску
-
-1. Переконайтесь, що обидва сервіси запущені, а `web` має стан `healthy`: `docker compose ps`.
-2. Перевірте головну сторінку, `/health` та файл `/static/js/api-demo.js` через Nginx.
-3. Створіть або змініть запис через сайт/API, виконайте `docker compose restart web`, а потім підтвердьте, що запис залишився.
-4. Запустіть dev overlay окремою командою вище й перевірте обидва адреси: `localhost:5000` і `localhost`.
-5. Створіть резервну копію, змініть дані, відновіть копію та перевірте `/health` і відновлений запис.
-
-### Troubleshooting
-
-- **Nginx повертає `502 Bad Gateway`:** перевірте `docker compose ps` та `docker compose logs web nginx`; Nginx очікує healthy-сервіс `web` на порту `5000`.
-- **`SECRET_KEY` не заданий:** створіть `.env` із `.env.example` та запишіть у нього випадковий секрет.
-- **`/health` повертає `500`:** перевірте `DATABASE_PATH` і права запису volume через `./scripts/db_backup.sh check`.
-- **Статика повертає `404`:** перевірте наявність файлу у `static/` та bind mount `./static:/app/static:ro` у Compose.
-- **Після змін досі видно старий код:** перебудуйте образ `docker compose up --build -d`; dev-запуск монтує вихідний код напряму.
-- **Потрібно почати з порожньої БД:** після резервного копіювання виконайте `docker compose down -v`, потім знову `docker compose up --build -d`.
-
-## Команда
-
-| Учасник | Роль | Внесок у ЛР №7 | GitHub |
-|---|---|---|---|
-| Прадійчук Ілля Миколайович | Teamlead | Налаштування `pytest.ini` і `requirements.txt`, fixture `client` у `tests/conftest.py` з тимчасовою БД, 7 позитивних integration-тестів у `tests/test_api.py`, CI workflow `.github/workflows/tests.yml` | https://github.com/illuwka |
-| Завиднюк Влад Володимирович | Developer | Рефакторинг функцій валідації та парсингу (`routes/api_common.py`, `routes/api_v2.py`, `routes/shop.py`), unit-тести у `tests/test_validators.py` (11 функцій, 71 параметризований кейс за схемою AAA) | https://github.com/flavour676767 |
-| Біскій Давид Анатолійович | QA | 8 негативних і крайових integration-тестів у `tests/test_api.py` (`400`, `404`), вимірювання покриття `pytest-cov`, скріншоти/логи в `lab-reports/screenshots/` та звіт `TESTING.md` | https://github.com/Crunqz |
-
-Група: **ІПЗ-22**
-
----
-
-## Що змінено та додано в ЛР №7
-
-1. **Конфігурація тестування та залежності:**
-   - Додано [pytest.ini](pytest.ini) (`testpaths = tests`, `pythonpath = .`) для автоматичного пошуку тестів та імпорту модулів проєкту.
-   - Оновлено [requirements.txt](requirements.txt): додано `pytest==9.2.0` та `pytest-cov==7.1.0`.
-2. **Ізольована тестова база даних (fixture):**
-   - У [tests/conftest.py](tests/conftest.py) реалізовано fixture `client(tmp_path)`, яка вмикає `TESTING = True`, створює тимчасову SQLite-базу `test.sqlite3` для кожного тесту й ініціалізує таблиці через `models.init_db()`, не зачіпаючи робочу БД.
-3. **Рефакторинг валідаторів та unit-тести:**
-   - У [routes/api_common.py](routes/api_common.py), [routes/api_v2.py](routes/api_v2.py) та [routes/shop.py](routes/shop.py) винесено й уніфіковано чисті функції валідації та парсингу.
-   - У [tests/test_validators.py](tests/test_validators.py) написано **11 unit-тестових функцій** (**71 кейс** з урахуванням `@pytest.mark.parametrize`) за схемою **AAA (Arrange–Act–Assert)** з перевіркою граничних значень (`None`, порожні рядки, `0`, `-1`, `bool`, `inf`, `nan`, `10**10000`, довгий email, межі `page`/`per_page`).
-4. **Integration-тести API:**
-   - У [tests/test_api.py](tests/test_api.py) написано **15 integration-тестів** для ендпоінтів `/api/v1/*` і `/api/v2/products`:
-     - **7 позитивних:** порожній список товарів, створення товару, отримання товару за ID, оновлення та видалення, створення й отримання замовлення, створення й отримання відгуку, пошук і пагінація у v2;
-     - **8 негативних/крайових:** від'ємна ціна (`400`), некоректний JSON (`400`), не-JSON `Content-Type` (`400`), перевищення залишку при замовленні (`400`), невалідний email (`400`), відсутній товар при `GET`/`PUT`/замовленні (`404`).
-5. **Документація та CI:**
-   - Створено детальний опис тестових сценаріїв у [TESTING.md](TESTING.md).
-   - Налаштовано автоматичний запуск `pytest -v --cov=app --cov-report=term-missing` у [.github/workflows/tests.yml](.github/workflows/tests.yml) на `push` та `pull_request` у гілку `main`.
-
----
-
-## Структура тестової частини проєкту
-
-| Призначення | Шлях у проєкті | Опис |
-|---|---|---|
-| **Конфігурація pytest** | `pytest.ini` | Задає каталог тестів `tests` та `pythonpath = .` |
-| **Залежності** | `requirements.txt` | Включає `Flask`, `Werkzeug`, `flasgger`, `flask-cors`, `pytest`, `pytest-cov` |
-| **Спільні fixtures** | `tests/conftest.py` | Fixture `client(tmp_path)` із тимчасовою SQLite-базою даних |
-| **Unit-тести** | `tests/test_validators.py` | 11 тестових функцій (71 параметризований кейс) для валідаторів і парсерів |
-| **Integration-тести** | `tests/test_api.py` | 15 тестів API (7 позитивних, 8 негативних/крайових) |
-| **Звіт про тестування** | `TESTING.md` | Команди запуску, таблиці сценаріїв, результати та покриття коду |
-| **Скріншоти та логи** | `lab-reports/screenshots/` | `pytest-v.png`, `pytest-coverage.png`, `pytest-v.txt`, `pytest-coverage.txt` |
-| **GitHub Actions CI** | `.github/workflows/tests.yml` | Автоматичний прогін тестів і покриття на Python 3.12 |
-
----
-
-## Результати запуску та покриття коду
-
-- `pytest -v`: **86 passed** (71 unit + 15 integration-кейсів).
-- `pytest --cov=app --cov-report=term-missing`: **86 passed**, покриття `app.py` — **66%** (80 statements, 27 не виконано).
-
-### Повний прогін `pytest -v`
-![Повний прогін pytest: 86 passed](lab-reports/screenshots/pytest-v.png)
-
-### Звіт про покриття `pytest-cov`
-![Coverage для app.py: 66%, 86 passed](lab-reports/screenshots/pytest-coverage.png)
-
-Детальний перелік усіх тестів і тестових сценаріїв наведено у [TESTING.md](TESTING.md).
-
----
-
-## Запуск проєкту та тестів
-
-1. Клонуйте репозиторій та перейдіть у каталог проєкту:
-   ```bash
-   git clone <URL_репозиторію>
-   cd lab08
-   ```
-2. Створіть та активуйте віртуальне середовище:
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate      # Linux / macOS
-   # .venv\Scripts\activate       # Windows
-   ```
-3. Встановіть залежності:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Запустіть тести:
-   ```bash
-   pytest -v
-   pytest --cov=app --cov-report=term-missing
-   ```
-5. Запустіть вебзастосунок (за потреби):
-   ```bash
-   python app.py
-   ```
-   - Демонстраційна сторінка API: `http://127.0.0.1:5000/api-demo`
-   - Інтерактивна документація Swagger UI: `http://127.0.0.1:5000/apidocs/`
-
----
-
-## Контрольні запитання
-
-1. **У чому полягає різниця між unit та integration тестами? Наведіть приклади з вашого проєкту.**  
-   Unit-тести перевіряють окремі функції в ізоляції без БД, мережі та вебсервера (наприклад, `test_is_valid_email`, `test_validate_product_price_boundaries` у `tests/test_validators.py`). Integration-тести перевіряють взаємодію кількох компонентів разом — HTTP-запит через `app.test_client()`, обробку маршрутом, роботу з тестовою SQLite-БД і формування JSON-відповіді (наприклад, `test_create_then_get_order_v1` у `tests/test_api.py`).
-
-2. **Що таке схема AAA (Arrange-Act-Assert) та чому вона робить тести зрозумілішими?**  
-   AAA розділяє кожен тест на три чіткі етапи: **Arrange** (підготовка вхідних даних та умов), **Act** (виконання тестованої функції або HTTP-запиту) та **Assert** (перевірка очікуваного результату). Це робить структуру тесту передбачуваною й полегшує його читання та підтримку.
-
-3. **Як pytest знаходить тести і як записується перевірка в тесті?**  
-   `pytest` рекурсивно сканує каталоги (задані в `pytest.ini` через `testpaths = tests`), шукає файли з префіксом `test_` (або суфіксом `_test.py`) і виконує в них функції, назви яких починаються з `test_`. Перевірки записуються стандартним оператором Python `assert`.
-
-4. **Що таке fixture і навіщо integration тестам окрема тестова база даних?**  
-   Fixture — це підготовча функція (`@pytest.fixture`), яка створює потрібне середовище для тесту (у нас — `client(tmp_path)` у `tests/conftest.py`). Окрема тимчасова БД гарантує ізольованість тестів один від одного та не змінює робочу базу даних застосунку.
-
-5. **Навіщо перевіряти не лише успішні, а й помилкові сценарії?**  
-   Негативні сценарії підтверджують, що застосунок коректно обробляє некоректний ввід, відсутні ресурси та порушення бізнес-обмежень (наприклад, повертає `400` при від'ємній ціні чи перевищенні залишку та `404` для неіснуючого товару), замість того щоб падати з `500` або зберігати зіпсовані дані.
-
-6. **Що показує метрика покриття коду тестами? Чи означає 100% покриття відсутність помилок у коді?**  
-   Покриття коду показує, яка частка рядків/інструкцій виконувалася під час запуску тестів. 100% покриття не гарантує відсутності помилок, оскільки тест може виконати рядок коду, але не перевірити всі граничні умови чи бізнес-вимоги.
-
-7. **Чому unit тестів має бути більше ніж integration тестів згідно з пірамідою тестування?**  
-   Unit-тести виконуються значно швидше, не залежать від БД чи сервера та простіші в локалізації помилок, тому вони складають основу піраміди (у нашому проєкті: 71 unit-кейс проти 15 integration-тестів).
+Докладні інструкції щодо локального запуску, Docker та розгортання на PythonAnywhere дивіться у [`docs/deployment.md`](docs/deployment.md).
 
 ---
 
 ## Висновки
 
-У ході лабораторної роботи №7 для вебзастосунку **LOQ Market** реалізовано повний набір автоматизованих тестів на базі **pytest**: 71 unit-кейс для валідаторів та парсерів (із застосуванням `@pytest.mark.parametrize` і схеми AAA) та 15 integration-тестів для REST API з ізольованою тимчасовою SQLite-базою через fixture `client`. Налаштовано вимірювання покриття через `pytest-cov`, підготовлено документацію у `TESTING.md` та автоматизовано запуск тестів у GitHub Actions.
+У ході лабораторної роботи №9 вебзастосунок **LOQ Market** доведено до production-готовності: оптимізовано роботу з базою даних SQLite та кешуванням на backend, очищено репозиторій, підготовлено повну технічну, API-, користувацьку та deploy-документацію в `docs/`, підтверджено стабільність 86 автотестами та розгорнуто проєкт у публічному доступі на PythonAnywhere.

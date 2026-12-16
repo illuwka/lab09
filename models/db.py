@@ -134,6 +134,8 @@ def init_db():
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_categories_parent_name "
         "ON categories(COALESCE(parent_id, 0), name COLLATE NOCASE)"
     )
+    db.execute("CREATE INDEX IF NOT EXISTS idx_products_category_id ON products(category_id)")
+    db.execute("CREATE INDEX IF NOT EXISTS idx_products_price ON products(price)")
 
     user_columns = {row["name"] for row in db.execute("PRAGMA table_info(users)")}
     if "role" not in user_columns:
