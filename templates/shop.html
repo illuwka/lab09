@@ -28,34 +28,93 @@
     .shop-filter-submit:hover { background: #fff34a; }
     .shop-filter-reset { min-height: 42px; display: inline-flex; align-items: center; color: #4b5563; font-size: 14px; font-weight: 600; text-decoration: underline; }
     .shop-price-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .shop-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); align-items: center; min-height: 330px; margin-bottom: 28px; padding: 34px 42px; overflow: hidden; border: 1px solid #30323a; border-radius: 20px; color: #fff; background: #17191e; box-shadow: 0 20px 55px rgba(17,19,24,.15); }
+    .shop-hero::before { display: none; }
+    .shop-hero-copy, .shop-hero-art { position: relative; z-index: 1; }
+    .shop-hero-kicker { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; color: #f4e500; font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    .shop-hero-kicker::before { width: 22px; height: 2px; content: ""; background: currentColor; }
+    .shop-hero h1 { max-width: 550px; margin: 0; font-size: clamp(36px, 5vw, 62px); font-weight: 900; line-height: .98; letter-spacing: -.055em; }
+    .shop-hero h1 span { color: #f4e500; }
+    .shop-hero-copy > p { max-width: 470px; margin: 18px 0 22px; color: #c7c9d0; font-size: 15px; line-height: 1.7; }
+    .shop-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .shop-hero-button { display: inline-flex; align-items: center; gap: 10px; border-radius: 8px; background: #f4e500; padding: 12px 17px; color: #17191a; font-size: 14px; font-weight: 800; text-decoration: none; transition: transform .2s, background .2s; }
+    .shop-hero-button:hover { transform: translateY(-2px); background: #fff34a; }
+    .shop-hero-total { color: #bfc1c8; font-size: 13px; }
+    .shop-hero-total strong { color: #fff; font-size: 17px; }
+    .shop-hero-art { min-height: 260px; }
+    .shop-hero-orbit { position: absolute; top: 50%; left: 50%; width: 260px; height: 260px; border: 1px solid rgba(244,229,0,.24); border-radius: 50%; transform: translate(-50%,-50%); box-shadow: 0 0 0 30px rgba(244,229,0,.025), 0 0 0 60px rgba(244,229,0,.02); }
+    .shop-hero-orbit::after { position: absolute; inset: 25px; border: 1px dashed rgba(255,255,255,.18); border-radius: 50%; content: ""; }
+    .shop-hero-item { position: absolute; width: 205px; overflow: hidden; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: rgba(255,255,255,.96); box-shadow: 0 18px 40px rgba(0,0,0,.34); }
+    .shop-hero-item img { display: block; width: 100%; height: 128px; padding: 10px; object-fit: contain; background: #f0f1f3; }
+    .shop-hero-item span { display: block; padding: 9px 12px 11px; color: #22242a; font-size: 11px; font-weight: 800; }
+    .shop-hero-item--1 { top: 2px; left: 4px; z-index: 1; transform: rotate(-9deg) scale(.86); }
+    .shop-hero-item--2 { top: 0; right: 7px; z-index: 2; transform: rotate(8deg) scale(.9); }
+    .shop-hero-item--3 { right: 78px; bottom: -2px; z-index: 3; transform: rotate(-2deg); }
+    .shop-hero-sticker { position: absolute; right: 0; bottom: 2px; z-index: 4; display: grid; width: 64px; height: 64px; place-items: center; border: 3px solid #17191a; border-radius: 50%; background: #f4e500; color: #17191a; font-size: 10px; font-weight: 900; line-height: 1.1; text-align: center; transform: rotate(10deg); }
+    .shop-card { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+    .shop-card:hover { transform: translateY(-5px); border-color: #d9cf00; box-shadow: 0 16px 34px rgba(17,19,24,.13); }
+    .shop-card img { transition: transform .3s ease; }
+    .shop-card:hover img { transform: scale(1.045); }
+    .shop-buy { transition: transform .18s ease, background .18s ease; }
+    .shop-buy:hover { transform: translateY(-1px); }
+    .shop-filter-submit { transition: transform .18s ease, background .18s ease; }
+    .shop-filter-submit:hover { transform: translateY(-1px); }
+    .shop-filter-input:focus-visible, .shop-hero-button:focus-visible, .shop-buy:focus-visible { outline: 3px solid #b8ab00; outline-offset: 3px; }
+    @media (max-width: 760px) { .shop-hero { grid-template-columns: 1fr; padding: 30px 26px 18px; } .shop-hero-art { min-height: 250px; margin-top: 4px; } .shop-hero-item { width: 190px; } .shop-hero-item--1 { left: 3%; } .shop-hero-item--2 { right: 3%; } .shop-hero-item--3 { right: calc(50% - 95px); } .shop-hero-sticker { right: 3%; bottom: 4px; } }
+    @media (max-width: 430px) { .shop-hero { padding: 26px 20px 14px; } .shop-hero-art { min-height: 220px; } .shop-hero-item { width: 155px; } .shop-hero-item img { height: 105px; } .shop-hero-item--1 { left: 0; } .shop-hero-item--2 { right: 0; } .shop-hero-item--3 { right: calc(50% - 78px); } }
+    @media (prefers-reduced-motion: reduce) { .shop-card, .shop-card img, .shop-buy, .shop-filter-submit, .shop-hero-button { transition: none; } .shop-card:hover, .shop-card:hover img { transform: none; } }
     @media (max-width: 900px) { .shop-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 500px) { .shop-filters { grid-template-columns: 1fr; } }
     @media (max-width: 1000px) { .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 700px) { .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
     @media (max-width: 430px) { .shop-grid { grid-template-columns: 1fr; } }
+    .shop-hero { isolation: isolate; }
+    .shop-hero-item { animation: loot-float 6s ease-in-out infinite; }
+    .shop-hero-item--2 { animation-delay: -2s; }
+    .shop-hero-item--3 { animation-delay: -4s; }
+    @keyframes loot-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+    .shop-hero-orbit { animation: orbit-glow 7s ease-in-out infinite alternate; }
+    @keyframes orbit-glow { to { border-color: rgba(244,229,0,.58); box-shadow: 0 0 0 34px rgba(244,229,0,.045), 0 0 0 68px rgba(244,229,0,.028), 0 0 45px rgba(244,229,0,.15); } }
+    .shop-card { position: relative; }
+    .shop-hero-sticker { box-shadow: 0 0 0 8px rgba(244,229,0,.1), 0 10px 25px rgba(244,229,0,.22); animation: sticker-pulse 2.8s ease-in-out infinite; }
+    @keyframes sticker-pulse { 50% { box-shadow: 0 0 0 14px rgba(244,229,0,.035), 0 10px 34px rgba(244,229,0,.34); } }
+    html[data-theme="dark"] .shop-card { border-color: #383b44; background: #202127; }
+    html[data-theme="dark"] .shop-card img { background: #292b32; }
+    html[data-theme="dark"] .shop-weapon, html[data-theme="dark"] .shop-stock, html[data-theme="dark"] .shop-filter-label { color: #aeb2bd; }
+    html[data-theme="dark"] .shop-skin, html[data-theme="dark"] .shop-price { color: #f0f1f4; }
+    html[data-theme="dark"] .shop-quality { color: #f4e500; }
+    html[data-theme="dark"] .shop-filter-reset { color: #c4c6ce; }
+    html[data-theme="dark"] .shop-favorite { border-color: #41444e; color: #d1d3d9; background: #272930; }
+    html[data-theme="dark"] .shop-favorite:hover, html[data-theme="dark"] .shop-favorite.is-saved { border-color: #9d9200; color: #fff7a0; background: #34311b; }
+    @media (prefers-reduced-motion: reduce) { .shop-hero-item, .shop-hero-orbit, .shop-hero-sticker { animation: none; transition: none; } }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="shop-page">
-    <section class="mb-7">
-        <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-gray-500">LOQ Market</p>
-        <h1 class="mb-2 text-3xl font-bold text-gray-900">Магазин скінів CS2</h1>
-        <p class="text-gray-600">Обирай скін, переглядай ціну та оформи замовлення онлайн.</p>
-        {% if promocodes %}
-            <div class="mt-3 flex flex-wrap gap-2" aria-label="Доступні промокоди">
-                {% for promo in promocodes %}
-                    <p class="inline-flex rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-2 text-sm text-gray-800">
-                        <strong class="mr-1">{{ promo.code }}</strong> — знижка {{ promo.discount_percent }}%
-                    </p>
-                {% endfor %}
+    <section class="shop-hero" aria-labelledby="shop-heading">
+        <div class="shop-hero-copy">
+            <span class="shop-hero-kicker">LOQ Market · Counter-Strike 2</span>
+            <h1 id="shop-heading">Знайди свій <span>ідеальний скін</span></h1>
+            <p>Від яскравих гвинтівок до рідкісних ножів — обирай спорядження, яке пасує саме твоєму стилю.</p>
+            <div class="shop-hero-actions">
+                <a class="shop-hero-button" href="#catalog-grid">Переглянути каталог <span aria-hidden="true">↘</span></a>
+                <span class="shop-hero-total"><strong>{{ total_products }}</strong> товарів у каталозі</span>
             </div>
-        {% endif %}
-        {% if not current_user %}
-            <p class="mt-3 text-sm text-gray-600">Для оформлення замовлення <a class="font-semibold underline" href="{{ url_for('auth.login') }}">увійди</a> або <a class="font-semibold underline" href="{{ url_for('auth.register') }}">створи обліковий запис</a>.</p>
-        {% endif %}
+        </div>
+        <div class="shop-hero-art" aria-hidden="true">
+            <div class="shop-hero-orbit"></div>
+            {% for item in products[:3] %}
+                {% if item['image_url'] %}
+                    <div class="shop-hero-item shop-hero-item--{{ loop.index }}">
+                        <img src="{{ item['image_url'] }}" alt="" loading="lazy">
+                        <span>{{ item['weapon'] }} · {{ item['skin'] }}</span>
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <div class="shop-hero-sticker">CS2<br>DROP</div>
+        </div>
     </section>
-
     <form class="mb-6 rounded-xl border border-gray-200 bg-white p-4" method="get" action="{{ url_for('shop.shop') }}" aria-label="Пошук і фільтри товарів">
         <div class="shop-filters">
             <label>
@@ -115,7 +174,7 @@
     </form>
 
     {% if products %}
-        <section class="shop-grid" aria-label="Каталог скінів">
+        <section id="catalog-grid" class="shop-grid" aria-label="Каталог скінів">
             {% for product in products %}
                 <article class="shop-card">
                     {% if product['image_url'] %}

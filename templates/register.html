@@ -8,6 +8,7 @@
     <h1 class="mb-2 text-3xl font-bold text-gray-900">Створити обліковий запис</h1>
     <p class="mb-6 text-gray-600">Реєстрація створює обліковий запис клієнта. Ім’я та email автоматично додаватимуться до замовлень.</p>
     <form method="post" class="space-y-4">
+        <input type="hidden" name="next_path" value="{{ next_path }}">
         <label class="block text-sm font-medium text-gray-700">Ім’я
             <input name="name" required maxlength="100" autocomplete="name" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
         </label>

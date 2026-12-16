@@ -1,32 +1,85 @@
 {% extends "base.html" %}
 
-{% block title %}Про нас{% endblock %}
+{% block title %}Про нас — LOQ Market{% endblock %}
+
+{% block extra_head %}
+<style>
+    .about-page { width: 100%; }
+    .about-hero { position: relative; display: grid; grid-template-columns: minmax(0,1.05fr) minmax(280px,.95fr); align-items: center; min-height: 410px; overflow: hidden; border: 1px solid #30323a; border-radius: 24px; padding: clamp(28px,5vw,64px); color: #fff; background: #17191e; box-shadow: 0 24px 60px rgba(18,19,25,.18); }
+    .about-hero::before { display: none; }
+    .about-copy, .about-art { position: relative; z-index: 1; }
+    .about-kicker { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 18px; color: #f4e500; font-size: 11px; font-weight: 850; letter-spacing: .2em; text-transform: uppercase; }
+    .about-kicker::before { width: 24px; height: 2px; content: ""; background: currentColor; box-shadow: 0 0 12px currentColor; }
+    .about-hero h1 { max-width: 660px; margin: 0; font-size: clamp(42px,7vw,76px); font-weight: 950; line-height: .98; letter-spacing: -.065em; }
+    .about-hero h1 span { color: #f4e500; }
+    .about-lead { max-width: 560px; margin: 21px 0 0; color: #c5c7ce; font-size: clamp(15px,1.7vw,18px); line-height: 1.7; }
+    .about-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .about-button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 10px; border: 1px solid #f4e500; border-radius: 9px; padding: 0 18px; color: #17191a; background: #f4e500; font-size: 13px; font-weight: 850; text-decoration: none; transition: transform .2s,box-shadow .2s,background .2s; }
+    .about-button:hover { transform: translateY(-3px); background: #fff34a; box-shadow: 0 12px 30px rgba(244,229,0,.2); }
+    .about-button--quiet { border-color: rgba(255,255,255,.2); color: #fff; background: rgba(255,255,255,.06); }
+    .about-button--quiet:hover { background: rgba(255,255,255,.12); }
+    .about-art { display: grid; min-height: 290px; place-items: center; }
+    .about-orbit { position: absolute; width: min(28vw,300px); aspect-ratio: 1; border: 1px solid rgba(244,229,0,.4); border-radius: 50%; box-shadow: 0 0 0 24px rgba(244,229,0,.035),0 0 0 54px rgba(244,229,0,.025); animation: about-orbit 22s linear infinite; }
+    .about-orbit::before, .about-orbit::after { position: absolute; width: 12px; height: 12px; border-radius: 50%; content: ""; background: #f4e500; box-shadow: 0 0 22px rgba(244,229,0,.8); }
+    .about-orbit::before { top: 14%; left: 15%; }
+    .about-orbit::after { right: 7%; bottom: 30%; width: 7px; height: 7px; background: #a79cff; box-shadow: 0 0 18px #a79cff; }
+    @keyframes about-orbit { to { transform: rotate(360deg); } }
+    .about-emblem { position: relative; display: grid; width: 190px; height: 190px; place-items: center; border: 1px solid rgba(255,255,255,.15); border-radius: 38px; color: #f4e500; background: #24262c; box-shadow: 0 25px 70px rgba(0,0,0,.36); font-size: 112px; font-weight: 950; font-style: italic; letter-spacing: -.1em; transform: rotate(-8deg); }
+    .about-emblem::after { position: absolute; right: -38px; bottom: 18px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 8px 12px; color: #fff; background: #1c1e24; content: "LOQ · MARKET"; font-size: 9px; font-style: normal; font-weight: 800; letter-spacing: .2em; }
+    .about-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin: 44px 0 18px; }
+    .about-section-heading p { margin: 0 0 6px; color: #8b8100; font-size: 10px; font-weight: 850; letter-spacing: .18em; text-transform: uppercase; }
+    .about-section-heading h2 { margin: 0; color: #1c1e24; font-size: clamp(26px,4vw,38px); font-weight: 900; letter-spacing: -.045em; }
+    .about-section-heading > span { color: #7b808b; font-size: 12px; }
+    .about-values { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+    .about-value { position: relative; min-height: 190px; overflow: hidden; border: 1px solid #e2e4e9; border-radius: 18px; padding: 23px; background: rgba(255,255,255,.86); box-shadow: 0 12px 32px rgba(20,23,31,.055); transition: transform .22s,border-color .22s,box-shadow .22s; }
+    .about-value:hover { transform: translateY(-5px); border-color: #d9cf00; box-shadow: 0 20px 42px rgba(20,23,31,.11); }
+    .about-value::after { display: none; }
+    .about-value-icon { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #eee9a0; border-radius: 13px; color: #6f6600; background: #fffde6; font-size: 20px; }
+    .about-value h3 { margin: 20px 0 7px; color: #20232b; font-size: 17px; font-weight: 850; }
+    .about-value p { max-width: 360px; margin: 0; color: #747986; font-size: 13px; line-height: 1.65; }
+    .about-bottom { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 22px; border: 1px solid #e1e3e8; border-radius: 18px; padding: 22px 26px; background: #f8f8f2; }
+    .about-bottom strong { display: block; color: #20232b; font-size: 17px; }
+    .about-bottom p { margin: 5px 0 0; color: #747986; font-size: 13px; }
+    html[data-theme="dark"] .about-section-heading h2, html[data-theme="dark"] .about-value h3, html[data-theme="dark"] .about-bottom strong { color: #f0f1f4; }
+    html[data-theme="dark"] .about-section-heading p { color: #f4e56b; }
+    html[data-theme="dark"] .about-section-heading > span, html[data-theme="dark"] .about-value p, html[data-theme="dark"] .about-bottom p { color: #afb2bc; }
+    html[data-theme="dark"] .about-value { border-color: #383b44; background: rgba(32,33,39,.94); box-shadow: 0 12px 32px rgba(0,0,0,.18); }
+    html[data-theme="dark"] .about-value-icon { border-color: #514d27; color: #f4e500; background: #34311b; }
+    html[data-theme="dark"] .about-bottom { border-color: #383b44; background: #25262b; }
+    @media (max-width: 760px) { .about-hero { grid-template-columns: 1fr; min-height: auto; padding: 32px 26px 20px; } .about-art { min-height: 250px; } .about-orbit { width: 220px; } .about-emblem { width: 150px; height: 150px; border-radius: 30px; font-size: 88px; } .about-values { grid-template-columns: 1fr; } .about-value { min-height: 150px; } .about-section-heading { align-items: start; flex-direction: column; } .about-bottom { align-items: start; flex-direction: column; } }
+    @media (prefers-reduced-motion: reduce) { .about-orbit { animation: none; } .about-button,.about-value { transition: none; } .about-value:hover,.about-button:hover { transform: none; } }
+</style>
+{% endblock %}
 
 {% block content %}
-<section class="mx-auto max-w-4xl">
-    <h1 class="mb-4 text-3xl font-bold text-gray-900">Про нас</h1>
-
-    <div class="grid grid-cols-1 items-center gap-4 md:grid-cols-2">
-        <img
-            src="https://img.magnific.com/premium-vector/loq-letter-logo-design-technology-company-loq-logo-design-black-white-color-combination-loq-logo-loq-vector-loq-design-loq-icon-loq-alphabet-loq-typography-logo-design_229120-166978.jpg?semt=ais_hybrid&amp;w=740&amp;q=80"
-            alt="Логотип LOQ Market"
-            width="740"
-            height="740"
-            class="aspect-square w-full rounded-xl object-contain shadow-md"
-        />
-
-        <div class="rounded-xl border border-gray-300 bg-white p-6">
-            <p class="mb-4 text-gray-900">
-                Ми — команда Loq Team. Займаємося підтримкою та розвитком проєкту про скіни CS2.
-            </p>
-            <p class="mb-4 text-gray-900">
-                Ми нова команда й раді кожному, хто цікавиться нашим проєктом.
-            </p>
-            <p class="text-gray-900">
-                Переглянь <a class="underline hover:text-gray-600" href="{{ url_for('shop.shop') }}">каталог скінів</a>
-                або <a class="underline hover:text-gray-600" href="{{ url_for('feedback.contacts') }}">зв’яжися з нами</a>.
-            </p>
+<div class="about-page">
+    <section class="about-hero" aria-labelledby="about-title">
+        <div class="about-copy">
+            <p class="about-kicker">Про LOQ Market</p>
+            <h1 id="about-title">Свій стиль.<br><span>Своя гра.</span></h1>
+            <p class="about-lead">Ми — Loq Team. Розвиваємо простір для тих, хто любить CS2, виразні скіни та можливість зібрати власний образ у грі.</p>
+            <div class="about-actions">
+                <a class="about-button" href="{{ url_for('shop.shop') }}">Зазирнути в каталог <span aria-hidden="true">↗</span></a>
+                <a class="about-button about-button--quiet" href="{{ url_for('feedback.contacts') }}">Написати команді</a>
+            </div>
         </div>
+        <div class="about-art" aria-hidden="true"><div class="about-orbit"></div><div class="about-emblem">L</div></div>
+    </section>
+
+    <div class="about-section-heading">
+        <div><p>Наш підхід</p><h2>Більше, ніж просто каталог</h2></div>
+        <span>Створено Loq Team · для спільноти CS2</span>
     </div>
-</section>
+
+    <section class="about-values" aria-label="Проєкт LOQ Market">
+        <article class="about-value"><span class="about-value-icon" aria-hidden="true">◈</span><h3>Усе для твого стилю</h3><p>Переглядай добірку скінів і знаходь вигляд, який відповідає твоєму настрою та улюбленій зброї.</p></article>
+        <article class="about-value"><span class="about-value-icon" aria-hidden="true">✦</span><h3>Проєкт, що розвивається</h3><p>Ми підтримуємо LOQ Market і поступово додаємо нові можливості для відвідувачів магазину.</p></article>
+        <article class="about-value"><span class="about-value-icon" aria-hidden="true">↗</span><h3>На зв’язку зі спільнотою</h3><p>Маєш ідею чи побажання? Поділися ним із командою — зворотний зв’язок допомагає нам ставати кращими.</p></article>
+    </section>
+
+    <section class="about-bottom" aria-label="Перехід до магазину">
+        <div><strong>Готовий знайти свій наступний скін?</strong><p>Переглянь каталог або розкажи нам, що варто додати.</p></div>
+        <a class="about-button" href="{{ url_for('shop.shop') }}">До магазину <span aria-hidden="true">→</span></a>
+    </section>
+</div>
 {% endblock %}

@@ -48,5 +48,31 @@
             <a href="{{ url_for('shop.shop') }}" class="inline-block rounded-md bg-yellow-300 px-5 py-3 font-bold text-gray-900 hover:bg-yellow-400">Перейти до магазину</a>
         </div>
     {% endif %}
+    <section class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <p class="mb-1 text-xs font-bold uppercase tracking-widest text-yellow-700">LOQ roulette</p>
+                <h2 class="text-2xl font-bold text-gray-900">Мої виграші</h2>
+            </div>
+            <a class="text-sm font-semibold text-gray-700 underline underline-offset-4" href="{{ url_for('home') }}#roulette">Крутити рулетку</a>
+        </div>
+        {% if roulette_wins %}
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {% for win in roulette_wins %}
+                    <article class="overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+                        <img class="h-36 w-full bg-white object-contain p-3" src="{{ win['image_url'] }}" alt="{{ win['product_name'] }}" loading="lazy">
+                        <div class="p-4">
+                            <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-yellow-700">{{ win['quality'] }}</p>
+                            <h3 class="font-bold text-gray-900">{{ win['product_name'] }}</h3>
+                            <p class="mt-2 text-lg font-extrabold text-gray-900">${{ '%.2f'|format(win['price']) }}</p>
+                            <p class="mt-2 text-xs text-gray-500">{{ win['created_at'] }}</p>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="rounded-xl bg-gray-50 p-5 text-sm text-gray-600">Тут з’являться твої виграші після першого обертання.</p>
+        {% endif %}
+    </section>
 </section>
 {% endblock %}

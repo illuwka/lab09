@@ -40,7 +40,10 @@ def setup_admin():
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
+    next_path = request.args.get("next", "")
     if g.current_user:
+        if next_path.startswith("/") and not next_path.startswith("//"):
+            return redirect(next_path)
         return redirect(url_for("shop.shop"))
     if request.method == "POST":
         try:
@@ -51,12 +54,14 @@ def register():
             )
             session.clear()
             session["user_id"] = user_id
+            next_path = request.form.get("next_path", next_path)
             flash("Обліковий запис створено. Можна оформлювати замовлення.", "success")
+            if next_path.startswith("/") and not next_path.startswith("//"):
+                return redirect(next_path)
             return redirect(url_for("shop.shop"))
         except ValueError as error:
             flash(str(error), "error")
-    return render_template("register.html")
-
+    return render_template("register.html", next_path=next_path)
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
@@ -92,4 +97,5 @@ def account():
         user=g.current_user,
         orders=models.get_user_orders(g.current_user["id"]),
         status_labels=models.STATUS_LABELS,
+        roulette_wins=models.get_user_roulette_wins(g.current_user["id"]),
     )

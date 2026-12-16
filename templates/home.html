@@ -4,9 +4,6 @@
 
 {% block extra_head %}
 <style>
-  body.bg-gray-100 { margin: 0; color: #202332; background: #fff; font-family: Arial, sans-serif; }
-  nav a:hover { color: #f4e500 !important; }
-  nav .container > div a:first-child { color: #f4e500; }
   .home-page { width: 100%; }
   .home-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; }
   .home-copy, .skin-feature { min-height: 280px; overflow: hidden; border: 1px solid #e0e3e9; border-radius: 12px; background: #fff; }
@@ -28,6 +25,50 @@
   .skin-type { color: #717787; font-size: 12px; }
   .skin-name { margin-top: 4px; color: #202332; font-size: 16px; font-weight: 700; }
   .skin-badge { flex: 0 0 auto; color: #797100; font-size: 12px; font-weight: 700; }
+  .home-copy, .skin-feature { border-radius: 18px; box-shadow: 0 12px 30px rgba(20,23,31,.055); }
+  .home-copy--intro { border-color: #30323a; color: #fff; background: #191b20; }
+  .home-copy--intro h1 { color: #fff; }
+  .home-copy--intro > p:not(.home-kicker) { color: #c5c7ce; }
+  .home-copy--intro .home-kicker { color: #f4e500; }
+  .skin-feature { transition: transform .22s ease, box-shadow .22s ease; }
+  .skin-feature:hover { transform: translateY(-4px); box-shadow: 0 18px 38px rgba(20,23,31,.12); }
+  .skin-feature img { background: #eceef2; }
+  .roulette-section { position: relative; margin-top: 24px; overflow: hidden; border: 1px solid #30323a; border-radius: 22px; padding: clamp(24px,4vw,42px); color: #fff; background: #17191e; box-shadow: 0 20px 45px rgba(17,19,24,.12); }
+  .roulette-heading, .roulette-content { position: relative; z-index: 1; }
+  .roulette-heading { max-width: 720px; margin-bottom: 28px; }
+  .roulette-kicker { margin: 0 0 9px; color: #f4e500; font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+  .roulette-heading h2 { margin: 0; font-size: clamp(28px,4vw,42px); font-weight: 900; letter-spacing: -.04em; }
+  .roulette-heading p { margin: 10px 0 0; color: #c2c4cb; font-size: 14px; line-height: 1.65; }
+  .roulette-content { display: grid; grid-template-columns: minmax(230px,.85fr) minmax(0,1.15fr); align-items: center; gap: clamp(24px,5vw,68px); }
+  .roulette-wheel-stage { position: relative; display: grid; width: min(100%,310px); aspect-ratio: 1; place-items: center; justify-self: center; }
+  .roulette-wheel { position: relative; width: 88%; aspect-ratio: 1; border: 9px solid #2d3038; border-radius: 50%; background: conic-gradient(from -15deg,#f4e500 0deg 36deg,#313540 36deg 72deg,#c6b800 72deg 108deg,#262a33 108deg 144deg,#f4e500 144deg 180deg,#313540 180deg 216deg,#c6b800 216deg 252deg,#262a33 252deg 288deg,#f4e500 288deg 324deg,#313540 324deg 360deg); box-shadow: 0 0 0 7px rgba(255,255,255,.06),0 18px 42px rgba(0,0,0,.35),inset 0 0 30px rgba(0,0,0,.3); }
+  .roulette-wheel::before { position: absolute; inset: 11px; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; content: ""; }
+  .roulette-wheel-center { position: absolute; inset: 50% auto auto 50%; display: flex; width: 88px; height: 88px; align-items: center; justify-content: center; flex-direction: column; border: 5px solid #34363d; border-radius: 50%; color: #fff; background: #17191e; box-shadow: 0 5px 18px rgba(0,0,0,.35); transform: translate(-50%,-50%); }
+  .roulette-wheel-center strong { color: #f4e500; font-size: 19px; letter-spacing: .06em; }
+  .roulette-wheel-center small { color: #aeb1bb; font-size: 8px; font-weight: 800; letter-spacing: .22em; }
+  .roulette-pointer { position: absolute; top: 1px; left: 50%; z-index: 2; width: 0; height: 0; border-top: 22px solid #fff; border-right: 13px solid transparent; border-left: 13px solid transparent; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); transform: translateX(-50%); }
+  .roulette-wheel.is-spinning { animation: roulette-spin 1.5s cubic-bezier(.12,.72,.16,1) forwards; }
+  @keyframes roulette-spin { to { transform: rotate(1440deg); } }
+  .roulette-action h3 { margin: 0 0 8px; font-size: 22px; font-weight: 850; }
+  .roulette-action-copy { margin: 0 0 18px; color: #c2c4cb; font-size: 14px; line-height: 1.6; }
+  .roulette-spin-button, .roulette-register-button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 10px; padding: 0 20px; color: #17191a; background: #f4e500; font-size: 14px; font-weight: 850; text-decoration: none; cursor: pointer; transition: transform .2s,background .2s,box-shadow .2s; }
+  .roulette-spin-button:hover, .roulette-register-button:hover { transform: translateY(-2px); background: #fff34a; box-shadow: 0 8px 20px rgba(244,229,0,.18); }
+  .roulette-spin-button:disabled { opacity: .7; cursor: wait; }
+  .roulette-login-link { display: inline-block; margin-left: 13px; color: #e8e9ed; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+  .roulette-note { margin: 13px 0 0; color: #999da7; font-size: 11px; line-height: 1.5; }
+  .roulette-win-card { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 14px; max-width: 430px; margin-top: 20px; border: 1px solid rgba(244,229,0,.25); border-radius: 13px; padding: 10px; background: rgba(255,255,255,.06); }
+  .roulette-win-card img { width: 112px; height: 82px; border-radius: 8px; object-fit: contain; background: rgba(255,255,255,.92); }
+  .roulette-win-card span { display: block; margin-bottom: 5px; color: #f4e500; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .roulette-win-card strong { font-size: 14px; line-height: 1.4; }
+  .roulette-win-card .roulette-win-price { margin-top: 6px; color: #fff; font-size: 16px; font-weight: 900; }
+  .roulette-history { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .roulette-history li { border: 1px solid rgba(255,255,255,.13); border-radius: 999px; padding: 6px 10px; color: #c7c9d0; font-size: 10px; }
+  .roulette-prize-showcase { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; max-width: 440px; margin-top: 18px; }
+  .roulette-prize-showcase article { overflow: hidden; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: rgba(255,255,255,.06); }
+  .roulette-prize-showcase img { display: block; width: 100%; height: 70px; padding: 6px; object-fit: contain; background: rgba(255,255,255,.92); }
+  .roulette-prize-showcase span { display: block; overflow: hidden; padding: 7px; color: #d7d8dd; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 760px) { .roulette-content { grid-template-columns: 1fr; gap: 18px; } .roulette-wheel-stage { width: min(78vw,280px); } .roulette-action { text-align: center; } .roulette-win-card, .roulette-prize-showcase { margin-right: auto; margin-left: auto; text-align: left; } }
+  @media (prefers-reduced-motion: reduce) { .roulette-wheel.is-spinning { animation-duration: .01ms; } }
   @media (max-width: 760px) {
     .home-grid { grid-template-columns: 1fr; gap: 14px; }
     .home-copy--intro, .home-copy--about, .skin-feature--top, .skin-feature--bottom { grid-column: auto; }
@@ -42,6 +83,29 @@
     .skin-feature { min-height: 230px; padding: 16px; }
     .skin-feature img { height: 180px; }
   }
+  .home-copy--intro .home-kicker { display: inline-flex; align-items: center; gap: 9px; }
+  .home-copy--intro .home-kicker::before { width: 22px; height: 2px; content: ""; background: currentColor; box-shadow: 0 0 12px #f4e500; }
+  .home-button { box-shadow: 0 8px 24px rgba(244,229,0,.16); }
+  .home-button--secondary { box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+  .skin-feature { position: relative; }
+  html[data-theme="dark"] .home-copy--about, html[data-theme="dark"] .skin-feature { border-color: #373942; background-color: #202127; }
+  html[data-theme="dark"] .home-copy--about h2, html[data-theme="dark"] .skin-name { color: #f0f1f4; }
+  html[data-theme="dark"] .home-copy--about > p:not(.home-kicker), html[data-theme="dark"] .skin-type { color: #b5b8c2; }
+  html[data-theme="dark"] .skin-feature img { background: #292b32; }
+  html[data-theme="dark"] .skin-badge { color: #f4e500; }
+  .loot-ticker { position: relative; overflow: hidden; margin: 24px 0; border: 1px solid #30323a; border-radius: 12px; background: #17191e; box-shadow: 0 12px 30px rgba(20,23,31,.12); }
+  .loot-ticker::before, .loot-ticker::after { position: absolute; top: 0; bottom: 0; z-index: 1; width: 56px; content: ""; pointer-events: none; }
+  .loot-ticker::before { left: 0; background: linear-gradient(90deg,#17191e,transparent); }
+  .loot-ticker::after { right: 0; background: linear-gradient(270deg,#17191e,transparent); }
+  .loot-ticker-track { display: flex; width: max-content; animation: ticker-roll 28s linear infinite; }
+  .loot-ticker:hover .loot-ticker-track { animation-play-state: paused; }
+  .loot-ticker-set { display: flex; flex: 0 0 auto; align-items: center; gap: 16px; padding: 15px 8px; }
+  .loot-ticker a { display: inline-flex; align-items: center; gap: 8px; color: #f3f3f5; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
+  .loot-ticker a:hover { color: #f4e500; }
+  .loot-ticker a span { color: #f4e500; }
+  .loot-ticker i { width: 4px; height: 4px; border-radius: 50%; background: #777b86; }
+  @keyframes ticker-roll { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .loot-ticker-track { animation: none; } }
 </style>
 {% endblock %}
 
@@ -75,5 +139,55 @@
       <div class="home-actions"><a class="home-button" href="{{ url_for('shop.shop') }}">Обрати скін <span aria-hidden="true">&nbsp;→</span></a></div>
     </div>
   </section>
+  <div class="loot-ticker" aria-label="Категорії товарів у магазині">
+    <div class="loot-ticker-track">
+      {% for _ in range(2) %}
+      <div class="loot-ticker-set"{% if loop.index == 2 %} aria-hidden="true"{% endif %}>
+        <a href="{{ url_for('shop.shop') }}"><span>✦</span> AK-47</a><i></i><a href="{{ url_for('shop.shop') }}"><span>◈</span> Ножі</a><i></i><a href="{{ url_for('shop.shop') }}"><span>✧</span> Рукавички</a><i></i><a href="{{ url_for('shop.shop') }}"><span>✦</span> AWP</a><i></i><a href="{{ url_for('shop.shop') }}"><span>◈</span> Пістолети</a><i></i><a href="{{ url_for('shop.shop') }}"><span>✧</span> Рідкісні дропи</a><i></i>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <section id="roulette" class="roulette-section" aria-labelledby="roulette-heading">
+    <div class="roulette-heading"><p class="roulette-kicker">Безкоштовне обертання · демо</p><h2 id="roulette-heading">Рулетка скінів</h2><p>Спробуй удачу й отримай випадковий скін із каталогу. Виграш збережеться у твоєму профілі LOQ Market.</p></div>
+    <div class="roulette-content">
+      <div class="roulette-wheel-stage" aria-hidden="true"><div class="roulette-pointer"></div><div id="roulette-wheel" class="roulette-wheel"><div class="roulette-wheel-center"><strong>LOQ</strong><small>SPIN</small></div></div></div>
+      <div class="roulette-action">
+        {% if current_user %}
+          {% if roulette_latest_win %}
+            <h3>Твоє обертання вже використано</h3><p class="roulette-action-copy">На один акаунт доступне лише одне обертання. Твій виграш уже збережений у профілі.</p>
+          {% else %}
+            <h3>Готовий до обертання, {{ current_user.name }}?</h3><p class="roulette-action-copy">Одне обертання на акаунт. У рулетці лише скіни вартістю до $50.</p>
+            <form id="roulette-spin-form" method="post" action="{{ url_for('roulette_spin') }}"><input type="hidden" name="csrf_token" value="{{ roulette_csrf_token }}"><button id="roulette-spin-button" class="roulette-spin-button" type="submit"><span aria-hidden="true">✦</span> Крутити рулетку</button></form>
+          {% endif %}
+          <p class="roulette-note">Це віртуальна демо-нагорода LOQ Market; передавання предметів до Steam не підключене.</p>
+          {% if roulette_latest_win %}<article class="roulette-win-card"><img src="{{ roulette_latest_win['image_url'] }}" alt="{{ roulette_latest_win['product_name'] }}" loading="lazy"><div><span>Твій останній виграш</span><strong>{{ roulette_latest_win['product_name'] }}</strong><p class="roulette-win-price">${{ '%.2f'|format(roulette_latest_win['price']) }}</p></div></article>{% endif %}
+          {% if roulette_wins|length > 1 %}<ul class="roulette-history" aria-label="Попередні виграші">{% for win in roulette_wins[1:] %}<li>{{ win['product_name'] }}</li>{% endfor %}</ul>{% endif %}
+        {% else %}
+          <h3>Удача любить сміливих</h3><p class="roulette-action-copy">Створи акаунт, щоб запустити рулетку. Після обертання виграш з’явиться в особистому кабінеті.</p>
+          <a class="roulette-register-button" href="{{ url_for('auth.register', next=url_for('home') + '#roulette') }}">Зареєструватися <span aria-hidden="true">→</span></a><a class="roulette-login-link" href="{{ url_for('auth.login', next=url_for('home') + '#roulette') }}">Вже маєш акаунт? Увійти</a>
+          <div class="roulette-prize-showcase" aria-label="Приклади можливих призів">{% for item in roulette_showcase[:3] %}<article><img src="{{ item['image_url'] }}" alt="" loading="lazy"><span>{{ item['weapon'] }} · {{ item['skin'] }}</span></article>{% endfor %}</div>
+          <p class="roulette-note">Обертання безкоштовне. Це демонстраційний режим; предмети не передаються до Steam.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
 </div>
+<script>
+  const rouletteForm = document.getElementById('roulette-spin-form');
+  if (rouletteForm) {
+    rouletteForm.addEventListener('submit', (event) => {
+      if (rouletteForm.dataset.ready === 'true') return;
+      event.preventDefault();
+      rouletteForm.dataset.ready = 'true';
+      const wheel = document.getElementById('roulette-wheel');
+      const button = document.getElementById('roulette-spin-button');
+      wheel.classList.add('is-spinning');
+      button.disabled = true;
+      button.textContent = 'Крутимо...';
+      const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 100 : 1550;
+      window.setTimeout(() => rouletteForm.submit(), wait);
+    });
+  }
+</script>
 {% endblock %}

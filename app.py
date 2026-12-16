@@ -1,10 +1,12 @@
 """Точка входу застосунку LOQ Market: конфігурація Flask, ініціалізація БД та реєстрація Blueprint."""
+import hmac
 import os
+import secrets
 import sqlite3
 from pathlib import Path
 
 from flasgger import Swagger
-from flask import Flask, abort, g, jsonify, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, session, url_for
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 
@@ -115,7 +117,52 @@ def inject_user_navigation():
 
 @app.route("/")
 def home():
-    return render_template("home.html")
+    products = [product for product in models.get_products() if product["image_url"]]
+    roulette_prizes = [product for product in products if float(product["price"]) <= 50]
+    latest_wins = models.get_user_roulette_wins(g.current_user["id"]) if g.current_user else []
+    roulette_csrf_token = session.setdefault("roulette_csrf_token", secrets.token_urlsafe(32)) if g.current_user else ""
+    return render_template(
+        "home.html",
+        roulette_showcase=roulette_prizes[:8],
+        roulette_latest_win=latest_wins[0] if latest_wins else None,
+        roulette_wins=latest_wins,
+        roulette_csrf_token=roulette_csrf_token,
+    )
+
+
+@app.post("/roulette/spin")
+def roulette_spin():
+    """Дозволяє одне безкоштовне віртуальне обертання на акаунт."""
+    if g.current_user is None:
+        flash("Створи акаунт, щоб крутити рулетку та зберігати виграші.", "error")
+        return redirect(url_for("auth.register", next=url_for("home") + "#roulette"))
+
+    if models.get_user_roulette_wins(g.current_user["id"], limit=1):
+        flash("Ти вже використав обертання на цьому акаунті.", "error")
+        return redirect(url_for("home") + "#roulette")
+
+    submitted_token = request.form.get("csrf_token", "")
+    expected_token = session.get("roulette_csrf_token", "")
+    if not expected_token or not hmac.compare_digest(submitted_token, expected_token):
+        flash("Сторінку рулетки оновлено. Спробуй натиснути ще раз.", "error")
+        return redirect(url_for("home") + "#roulette")
+    session.pop("roulette_csrf_token", None)
+
+    prizes = [
+        product for product in models.get_products()
+        if product["image_url"] and float(product["price"]) <= 50
+    ]
+    if not prizes:
+        flash("Зараз немає скінів для рулетки. Спробуй пізніше.", "error")
+        return redirect(url_for("home") + "#roulette")
+
+    prize = secrets.choice(prizes)
+    win_id = models.create_roulette_win(g.current_user["id"], prize)
+    if win_id is None:
+        flash("Ти вже використав обертання на цьому акаунті.", "error")
+        return redirect(url_for("home") + "#roulette")
+    flash(f"Вітаємо! Твій скін: {prize['weapon']} | {prize['skin']} — ${float(prize['price']):.2f}.", "success")
+    return redirect(url_for("home") + "#roulette")
 
 
 @app.route("/about")

@@ -15,6 +15,7 @@ from .catalog import (
 )
 from .db import close_db, get_db, init_app, init_db
 from .feedback import create_feedback, delete_feedback, get_all_feedback, get_feedback
+from .roulette import create_roulette_win, get_user_roulette_wins
 from .orders import (
     ORDER_STATUSES,
     STATUS_LABELS,
@@ -51,6 +52,7 @@ __all__ = [
     "create_feedback",
     "create_initial_admin",
     "create_order",
+    "create_roulette_win",
     "delete_category",
     "delete_feedback",
     "delete_order",
@@ -74,6 +76,7 @@ __all__ = [
     "get_promocodes",
     "get_user",
     "get_user_orders",
+    "get_user_roulette_wins",
     "get_users",
     "has_admin",
     "init_app",

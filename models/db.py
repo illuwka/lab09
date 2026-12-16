@@ -107,11 +107,29 @@ def init_db():
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (user_id, product_id)
         );
+        CREATE TABLE IF NOT EXISTS roulette_wins (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
+            product_name TEXT NOT NULL,
+            image_url TEXT NOT NULL DEFAULT '',
+            quality TEXT NOT NULL DEFAULT '',
+            price REAL NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE INDEX IF NOT EXISTS idx_roulette_wins_user_created
+            ON roulette_wins(user_id, created_at DESC);
     """)
 
     product_columns = {row["name"] for row in db.execute("PRAGMA table_info(products)")}
     if "category_id" not in product_columns:
         db.execute("ALTER TABLE products ADD COLUMN category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL")
+    roulette_columns = {row["name"] for row in db.execute("PRAGMA table_info(roulette_wins)")}
+    if "price" not in roulette_columns:
+        db.execute("ALTER TABLE roulette_wins ADD COLUMN price REAL NOT NULL DEFAULT 0")
+        db.execute(
+            "UPDATE roulette_wins SET price = COALESCE((SELECT price FROM products WHERE products.id = roulette_wins.product_id), 0)"
+        )
     db.execute(
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_categories_parent_name "
         "ON categories(COALESCE(parent_id, 0), name COLLATE NOCASE)"

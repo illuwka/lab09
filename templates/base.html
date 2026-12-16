@@ -4,19 +4,57 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Мій Flask проєкт{% endblock %}</title>
+    <script>
+        try { document.documentElement.dataset.theme = localStorage.getItem('loq-theme') || 'light'; }
+        catch (_) { document.documentElement.dataset.theme = 'light'; }
+    </script>
     <!-- Tailwind CSS 4 через CDN (для навчання та прототипів) -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
-        html { scrollbar-gutter: stable; }
-        body { font-family: Arial, sans-serif; }
-        .nav-link:hover,
-        .nav-link.active { color: #facc15; }
+        :root { color-scheme: light; --loq-ink: #17191f; --loq-muted: #6f7480; --loq-line: #e4e6eb; --loq-yellow: #f4e500; }
+        html[data-theme="dark"] { color-scheme: dark; --loq-ink: #f0f1f4; --loq-muted: #a5a8b2; --loq-line: #343740; }
+        html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+        body { min-height: 100vh; display: flex; flex-direction: column; color: var(--loq-ink); background: radial-gradient(circle at 12% 0%, #fff 0, #f5f6f8 42rem); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+        .site-nav { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(255,255,255,.1); background: rgba(15,16,19,.96); box-shadow: 0 8px 24px rgba(15,16,19,.13); backdrop-filter: blur(16px); }
+        .site-nav-inner { max-width: 1480px; min-height: 72px; gap: 22px; padding: 10px 18px; }
+        .site-brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; color: #fff; font-size: 17px; font-weight: 900; letter-spacing: .04em; text-decoration: none; }
+        .site-brand small { display: block; margin-top: 1px; color: #9da0a9; font-size: 9px; font-weight: 700; letter-spacing: .23em; }
+        .site-brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: var(--loq-yellow); color: #17191a; font-size: 20px; font-style: italic; box-shadow: 0 5px 18px rgba(244,229,0,.2); }
+        .site-desktop-nav { flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+        .nav-link { display: inline-flex; align-items: center; min-height: 36px; border: 1px solid transparent; border-radius: 999px; padding: 7px 10px; color: #e2e3e7; font-size: 12px; font-weight: 650; text-decoration: none; transition: color .18s ease, background .18s ease, border-color .18s ease; }
+        .nav-link:hover, .nav-link.active { border-color: rgba(244,229,0,.2); color: var(--loq-yellow); background: rgba(244,229,0,.08); text-decoration: none; }
+        .site-nav button.nav-link { background: transparent; cursor: pointer; }
+        .site-mobile-menu { max-height: calc(100vh - 72px); overflow-y: auto; border-top: 1px solid rgba(255,255,255,.1); padding: 8px 20px 16px; }
+        .site-mobile-menu .nav-link { width: 100%; border-radius: 9px; padding: 10px 12px; }
+        .site-mobile-menu form { display: block; }
+        .site-main { flex: 1 0 auto; width: 100%; max-width: 1480px !important; padding: 26px clamp(16px, 3vw, 38px) 52px; }
+        .site-main h1, .site-main h2, .site-main h3 { letter-spacing: -.025em; }
+        ::selection { color: #17191a; background: #f4e500; }
+        .site-main input:not([type="checkbox"]):not([type="radio"]), .site-main select, .site-main textarea { border-radius: 10px; transition: border-color .18s ease, box-shadow .18s ease; }
+        .site-main input:focus, .site-main select:focus, .site-main textarea:focus { border-color: #c6ba00; box-shadow: 0 0 0 3px rgba(244,229,0,.18); outline: none; }
+        .site-main article.rounded-xl, .site-main section.rounded-xl, .site-main .bg-white.rounded-xl { border-color: var(--loq-line); box-shadow: 0 10px 28px rgba(20,23,31,.055); }
+        .site-main article.rounded-xl { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+        .site-main article.rounded-xl:hover { transform: translateY(-2px); border-color: #ded58a; box-shadow: 0 16px 36px rgba(20,23,31,.09); }
+        .site-main button:not(.burger-line) { border-radius: 10px; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
+        .site-main button:not(:disabled):hover { filter: brightness(1.025); }
+        .site-main button:focus-visible, .site-main a:focus-visible { outline: 3px solid rgba(196,184,0,.75); outline-offset: 3px; }
+        .site-main { animation: site-content-enter .42s cubic-bezier(.2,.7,.25,1) both; }
+        @keyframes site-content-enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+        @media (prefers-reduced-motion: reduce) { .site-main { animation: none; } .site-main article.rounded-xl { transition: none; } .site-main article.rounded-xl:hover { transform: none; } }
+        .site-footer { margin-top: auto; border-top: 1px solid #e6e7eb; background: rgba(255,255,255,.78); }
+        .site-footer-inner { display: flex; max-width: 1480px; min-height: 72px; align-items: center; justify-content: space-between; gap: 14px; margin: 0 auto; padding: 14px clamp(16px, 3vw, 38px); color: #747986; font-size: 12px; }
+        .site-footer a { color: #30333a; font-weight: 750; text-decoration: none; }
+        .site-footer-brand { font-size: 14px; letter-spacing: .02em; }
+        .site-footer a:hover { color: #8b8100; }
+        @media (max-width: 1100px) { .site-nav-inner { gap: 12px; } .site-desktop-nav { display: none !important; } #mobile-menu-button { display: block !important; } .site-mobile-menu:not(.hidden) { display: block !important; } }
+        @media (max-width: 767px) { .site-nav-inner { min-height: 64px; } .site-mobile-menu { max-height: calc(100vh - 64px); } .site-main { padding-top: 20px; } .site-footer-inner { flex-wrap: wrap; } }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
         @keyframes slideDown {
             0% { max-height: 0; opacity: 0; }
-            100% { max-height: 300px; opacity: 1; }
+            100% { max-height: 900px; opacity: 1; }
         }
         @keyframes slideUp {
-            0% { max-height: 300px; opacity: 1; }
+            0% { max-height: 900px; opacity: 1; }
             100% { max-height: 0; opacity: 0; }
         }
         .animate-slide-down {
@@ -42,18 +80,104 @@
         .open .line3 {
             transform: translateY(-7px) rotate(-45deg);
         }
+        .site-ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+        .site-ambient::before, .site-ambient::after { position: absolute; width: min(54vw, 720px); aspect-ratio: 1; border-radius: 50%; content: ""; filter: blur(90px); opacity: .14; }
+        .site-ambient::before { top: -24rem; left: -18rem; background: radial-gradient(circle, #f4e500 0, rgba(244,229,0,.2) 30%, transparent 70%); animation: ambient-drift 24s ease-in-out infinite alternate; }
+        .site-ambient::after { right: -24rem; bottom: -30rem; background: radial-gradient(circle, #7164ff 0, rgba(113,100,255,.18) 32%, transparent 70%); animation: ambient-drift 30s ease-in-out -8s infinite alternate-reverse; }
+        @keyframes ambient-drift { to { transform: translate3d(8vw, 10vh, 0) scale(1.12); } }
+        .site-nav { z-index: 50; }
+        .site-main, .site-footer { position: relative; z-index: 1; }
+        .site-brand-mark { position: relative; overflow: hidden; }
+        .site-brand-mark::after { position: absolute; top: -60%; left: -80%; width: 55%; height: 220%; content: ""; background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); transform: rotate(24deg); animation: brand-glint 5s ease-in-out infinite; }
+        @keyframes brand-glint { 0%, 65% { left: -80%; } 85%, 100% { left: 140%; } }
+        @media (prefers-reduced-motion: reduce) { .site-ambient::before, .site-ambient::after, .site-brand-mark::after { animation: none; } }
+        .page-progress { position: fixed; inset: 0 0 auto; z-index: 100; height: 3px; pointer-events: none; background: rgba(23,25,31,.08); }
+        .page-progress span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg,#f4e500,#b6a900 58%,#8f7dff); box-shadow: 0 0 12px rgba(244,229,0,.65); transform: scaleX(0); transform-origin: left center; }
+        .page-top-button { position: fixed; right: clamp(16px,3vw,30px); bottom: clamp(18px,3vw,30px); z-index: 60; display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid rgba(255,255,255,.2); border-radius: 15px; color: #17191a; background: #f4e500; box-shadow: 0 12px 30px rgba(20,23,31,.2),0 0 0 5px rgba(244,229,0,.1); font-size: 22px; font-weight: 900; opacity: 0; pointer-events: none; transform: translateY(12px) scale(.92); transition: opacity .2s,transform .2s,box-shadow .2s; }
+        .page-top-button.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+        .page-top-button:hover { box-shadow: 0 15px 34px rgba(20,23,31,.24),0 0 0 8px rgba(244,229,0,.12); transform: translateY(-3px); }
+        @media (max-width: 600px) { .page-top-button { right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 13px; } }
+        @media (prefers-reduced-motion: reduce) { .page-top-button { transition: none; } }
+        .quick-search-trigger { display: inline-flex; min-height: 36px; align-items: center; gap: 9px; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 6px 11px; color: #dedfe4; background: rgba(255,255,255,.055); font-size: 11px; font-weight: 750; cursor: pointer; transition: border-color .18s,color .18s,background .18s; }
+        .quick-search-trigger:hover { border-color: rgba(244,229,0,.42); color: #f4e500; background: rgba(244,229,0,.08); }
+        .quick-search-trigger kbd { border: 1px solid rgba(255,255,255,.15); border-radius: 5px; padding: 2px 5px; color: #aeb1bb; background: rgba(0,0,0,.2); font-size: 9px; }
+        .quick-search-dialog { width: min(580px,calc(100vw - 28px)); max-width: none; max-height: calc(100vh - 32px); overflow: visible; border: 0; padding: 0; color: inherit; background: transparent; }
+        .quick-search-dialog::backdrop { background: rgba(9,10,13,.76); backdrop-filter: blur(9px); }
+        .quick-search-panel { overflow: hidden; border: 1px solid rgba(255,255,255,.17); border-radius: 20px; color: #fff; background: #17191e; box-shadow: 0 35px 100px rgba(0,0,0,.55); }
+        .quick-search-dialog[open] .quick-search-panel { animation: palette-enter .18s ease-out both; }
+        @keyframes palette-enter { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .quick-search-head { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 22px 22px 14px; }
+        .quick-search-head p { margin: 0 0 5px; color: #f4e500; font-size: 9px; font-weight: 850; letter-spacing: .18em; text-transform: uppercase; }
+        .quick-search-head h2 { margin: 0; color: #fff; font-size: 20px; font-weight: 900; letter-spacing: -.035em; }
+        .quick-search-close { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255,255,255,.14); border-radius: 9px; color: #c6c8ce; background: rgba(255,255,255,.06); font-size: 17px; cursor: pointer; }
+        .quick-search-form { display: flex; gap: 9px; margin: 0 22px; border: 1px solid rgba(244,229,0,.32); border-radius: 12px; padding: 6px; background: rgba(0,0,0,.25); box-shadow: 0 0 0 4px rgba(244,229,0,.055); }
+        .quick-search-form input { width: 100%; min-width: 0; border: 0 !important; border-radius: 8px !important; outline: 0; padding: 11px 12px; color: #fff; background: transparent; font-size: 14px; box-shadow: none !important; }
+        .quick-search-form input::placeholder { color: #858993; }
+        .quick-search-form button { flex: 0 0 auto; border: 0; border-radius: 8px; padding: 0 16px; color: #17191a; background: #f4e500; font-size: 12px; font-weight: 850; cursor: pointer; }
+        .quick-search-shortcuts { padding: 20px 22px 22px; }
+        .quick-search-shortcuts > span { display: block; margin-bottom: 10px; color: #999da7; font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+        .quick-search-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .quick-search-tags button { border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 8px 11px; color: #e0e1e5; background: rgba(255,255,255,.055); font-size: 11px; font-weight: 700; cursor: pointer; transition: border-color .18s,color .18s,background .18s; }
+        .quick-search-tags button:hover { border-color: rgba(244,229,0,.35); color: #f4e500; background: rgba(244,229,0,.08); }
+        .quick-search-foot { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(255,255,255,.09); padding: 12px 22px; color: #8b8e98; font-size: 10px; }
+        .quick-search-foot kbd { border: 1px solid rgba(255,255,255,.13); border-radius: 4px; padding: 2px 5px; color: #c4c6cd; background: rgba(255,255,255,.05); }
+        @media (max-width: 767px) { .quick-search-trigger { width: 38px; height: 38px; min-height: 38px; justify-content: center; border-radius: 11px; padding: 0; } .quick-search-trigger .quick-search-label { display: none; } .quick-search-trigger kbd { display: none; } }
+        @media (prefers-reduced-motion: reduce) { .quick-search-dialog[open] .quick-search-panel { animation: none; } }
+        .theme-toggle { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 7px; border: 1px solid rgba(255,255,255,.13); border-radius: 999px; padding: 6px 10px; color: #e5e6ea; background: rgba(255,255,255,.055); font-size: 11px; font-weight: 750; cursor: pointer; transition: border-color .18s,color .18s,background .18s,transform .18s; }
+        .theme-toggle:hover { transform: translateY(-1px); border-color: rgba(244,229,0,.4); color: #f4e500; background: rgba(244,229,0,.08); }
+        .theme-toggle-icon { font-size: 15px; line-height: 1; }
+        html[data-theme="dark"] body { color: #e7e8ec; background: radial-gradient(circle at 12% 0%,#24262d 0,#17181d 42rem); }
+        html[data-theme="dark"] .site-footer { border-color: #30323a; background: rgba(22,23,28,.88); }
+        html[data-theme="dark"] .site-footer-inner, html[data-theme="dark"] .site-footer a { color: #b6b8c1; }
+        html[data-theme="dark"] .site-footer a:hover { color: #f4e500; }
+        html[data-theme="dark"] .site-main .bg-white { background-color: #202127 !important; }
+        html[data-theme="dark"] .site-main .bg-gray-50 { background-color: #272930 !important; }
+        html[data-theme="dark"] .site-main .bg-gray-100 { background-color: #2b2d35 !important; }
+        html[data-theme="dark"] .site-main .bg-yellow-50 { background-color: #34311b !important; }
+        html[data-theme="dark"] .site-main .text-gray-900, html[data-theme="dark"] .site-main .text-gray-800 { color: #f0f1f4 !important; }
+        html[data-theme="dark"] .site-main .text-gray-700, html[data-theme="dark"] .site-main .text-gray-600 { color: #c1c4cd !important; }
+        html[data-theme="dark"] .site-main .text-gray-500, html[data-theme="dark"] .site-main .text-gray-400 { color: #999da8 !important; }
+        html[data-theme="dark"] .site-main .text-gray-950 { color: #f0f1f4 !important; }
+        html[data-theme="dark"] .site-main .text-yellow-700, html[data-theme="dark"] .site-main .text-yellow-800 { color: #f4e56b !important; }
+        html[data-theme="dark"] .site-main .text-red-700, html[data-theme="dark"] .site-main .text-red-800 { color: #fca5a5 !important; }
+        html[data-theme="dark"] .site-main .text-green-700, html[data-theme="dark"] .site-main .text-green-800 { color: #86efac !important; }
+        html[data-theme="dark"] .site-main .text-blue-600, html[data-theme="dark"] .site-main .text-blue-800 { color: #93c5fd !important; }
+        html[data-theme="dark"] .site-main .text-slate-500, html[data-theme="dark"] .site-main .text-slate-600, html[data-theme="dark"] .site-main .text-slate-700 { color: #c1c7d2 !important; }
+        html[data-theme="dark"] .site-main .border-gray-100, html[data-theme="dark"] .site-main .border-gray-200, html[data-theme="dark"] .site-main .border-gray-300 { border-color: #383b44 !important; }
+        html[data-theme="dark"] .site-main .bg-green-50, html[data-theme="dark"] .site-main .bg-green-100 { background-color: #173222 !important; }
+        html[data-theme="dark"] .site-main .bg-yellow-50, html[data-theme="dark"] .site-main .bg-yellow-100 { background-color: #383317 !important; }
+        html[data-theme="dark"] .site-main .bg-red-50, html[data-theme="dark"] .site-main .bg-red-100 { background-color: #3b2225 !important; }
+        html[data-theme="dark"] .site-main .bg-blue-100 { background-color: #1d3042 !important; }
+        html[data-theme="dark"] .site-main .border-green-300 { border-color: #285d3b !important; }
+        html[data-theme="dark"] .site-main .border-yellow-300 { border-color: #685c20 !important; }
+        html[data-theme="dark"] .site-main .border-red-300 { border-color: #6f3539 !important; }
+        html[data-theme="dark"] .site-main .border-blue-300 { border-color: #31506b !important; }
+        html[data-theme="dark"] .site-main input:not([type="checkbox"]):not([type="radio"]), html[data-theme="dark"] .site-main select, html[data-theme="dark"] .site-main textarea { border-color: #41444e; color: #f0f1f4; background-color: #25272e; }
+        html[data-theme="dark"] .site-main input::placeholder, html[data-theme="dark"] .site-main textarea::placeholder { color: #858a96; }
+        html[data-theme="dark"] .site-main article.rounded-xl, html[data-theme="dark"] .site-main section.rounded-xl, html[data-theme="dark"] .site-main .bg-white.rounded-xl { border-color: #383b44; box-shadow: 0 12px 32px rgba(0,0,0,.2); }
+        html[data-theme="dark"] ::selection { color: #17191a; background: #f4e500; }
+        @media (max-width: 767px) { .theme-toggle { width: 38px; height: 38px; min-height: 38px; border-radius: 11px; padding: 0; } .theme-toggle-label { display: none; } }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-gray-100">
-    <nav class="bg-black p-4">
-        <div class="container mx-auto flex justify-between items-center">
-            <a href="{{ url_for('home') }}" class="text-white text-xl font-bold transition-transform duration-300 hover:scale-110">LOQ Market</a>
+    <div class="site-ambient" aria-hidden="true"></div>
+    <div class="page-progress" aria-hidden="true"><span id="page-progress-fill"></span></div>
+    <nav class="site-nav">
+        <div class="container mx-auto flex justify-between items-center site-nav-inner">
+            <a href="{{ url_for('home') }}" class="site-brand"><span class="site-brand-mark">L</span><span>LOQ <small>MARKET</small></span></a>
+
+            <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Увімкнути темну тему" aria-pressed="false"><span id="theme-toggle-icon" class="theme-toggle-icon" aria-hidden="true">☾</span><span id="theme-toggle-label" class="theme-toggle-label">Темна тема</span></button>
+
+            <button id="quick-search-open" type="button" class="quick-search-trigger" aria-label="Відкрити пошук товарів">
+                <span aria-hidden="true">⌕</span><span class="quick-search-label">Пошук</span><kbd>Ctrl K</kbd>
+            </button>
 
             <!-- Меню для широких екранів -->
-            <div class="hidden md:flex space-x-4">
+            <div class="hidden md:flex space-x-4 site-desktop-nav">
                 <a href="{{ url_for('home') }}" class="nav-link text-white transition-colors duration-300 hover:underline{% if request.endpoint == 'home' %} active{% endif %}"{% if request.endpoint == 'home' %} aria-current="page"{% endif %}>Головна</a>
                 <a href="{{ url_for('shop.shop') }}" class="nav-link text-white transition-colors duration-300 hover:underline{% if request.endpoint == 'shop.shop' %} active{% endif %}"{% if request.endpoint == 'shop.shop' %} aria-current="page"{% endif %}>Магазин</a>
+                <a href="{{ url_for('home') }}#roulette" class="nav-link text-white transition-colors duration-300 hover:underline">Рулетка ✦</a>
                 <a href="{{ url_for('about') }}" class="nav-link text-white transition-colors duration-300 hover:underline{% if request.endpoint == 'about' %} active{% endif %}"{% if request.endpoint == 'about' %} aria-current="page"{% endif %}>Про нас</a>
                 <a href="{{ url_for('feedback.contacts') }}" class="nav-link text-white transition-colors duration-300 hover:underline{% if request.endpoint == 'feedback.contacts' %} active{% endif %}"{% if request.endpoint == 'feedback.contacts' %} aria-current="page"{% endif %}>Зворотний зв'язок</a>
                 <a href="{{ url_for('api_demo') }}" class="nav-link text-white transition-colors duration-300 hover:underline{% if request.endpoint == 'api_demo' %} active{% endif %}"{% if request.endpoint == 'api_demo' %} aria-current="page"{% endif %}>API Демо</a>
@@ -88,9 +212,10 @@
         </div>
 
         <!-- Мобільне меню (приховане за замовчуванням) -->
-        <div id="mobile-menu" class="hidden md:hidden overflow-hidden">
+        <div id="mobile-menu" class="hidden md:hidden overflow-hidden site-mobile-menu">
             <a href="{{ url_for('home') }}" class="nav-link block text-white py-2 transition duration-300 hover:translate-x-2{% if request.endpoint == 'home' %} active{% endif %}"{% if request.endpoint == 'home' %} aria-current="page"{% endif %}>Головна</a>
             <a href="{{ url_for('shop.shop') }}" class="nav-link block text-white py-2 transition duration-300 hover:translate-x-2{% if request.endpoint == 'shop.shop' %} active{% endif %}"{% if request.endpoint == 'shop.shop' %} aria-current="page"{% endif %}>Магазин</a>
+            <a href="{{ url_for('home') }}#roulette" class="nav-link block text-white py-2 transition duration-300 hover:translate-x-2">Рулетка ✦</a>
             <a href="{{ url_for('about') }}" class="nav-link block text-white py-2 transition duration-300 hover:translate-x-2{% if request.endpoint == 'about' %} active{% endif %}"{% if request.endpoint == 'about' %} aria-current="page"{% endif %}>Про нас</a>
             <a href="{{ url_for('feedback.contacts') }}" class="nav-link block text-white py-2 transition duration-300 hover:translate-x-2{% if request.endpoint == 'feedback.contacts' %} active{% endif %}"{% if request.endpoint == 'feedback.contacts' %} aria-current="page"{% endif %}>Зворотний зв'язок</a>
             <a href="{{ url_for('api_demo') }}" class="nav-link block text-white py-2 transition duration-300 hover:translate-x-2{% if request.endpoint == 'api_demo' %} active{% endif %}"{% if request.endpoint == 'api_demo' %} aria-current="page"{% endif %}>API Демо</a>
@@ -114,7 +239,7 @@
         </div>
     </nav>
 
-    <main class="container mx-auto mt-8 p-4">
+    <main class="container mx-auto mt-8 p-4 site-main">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 <div class="mb-6 space-y-2" aria-live="polite">
@@ -129,9 +254,95 @@
         {% block content %}{% endblock %}
     </main>
 
+    <footer class="site-footer">
+        <div class="site-footer-inner"><a class="site-footer-brand" href="{{ url_for('home') }}">LOQ Market</a><span>Твій простір для стилю CS2</span><a href="{{ url_for('shop.shop') }}">Перейти до каталогу <span aria-hidden="true">↗</span></a></div>
+    </footer>
+
+    <dialog id="quick-search-dialog" class="quick-search-dialog" aria-labelledby="quick-search-title">
+        <div class="quick-search-panel">
+            <div class="quick-search-head">
+                <div><p>LOQ Market · швидкий доступ</p><h2 id="quick-search-title">Що шукаємо?</h2></div>
+                <button id="quick-search-close" class="quick-search-close" type="button" aria-label="Закрити пошук">×</button>
+            </div>
+            <form class="quick-search-form" action="{{ url_for('shop.shop') }}" method="get">
+                <input id="quick-search-input" type="search" name="q" placeholder="Назва зброї або скіна..." autocomplete="off">
+                <button type="submit">Знайти <span aria-hidden="true">→</span></button>
+            </form>
+            <div class="quick-search-shortcuts"><span>Популярні запити</span><div class="quick-search-tags">
+                <button type="button" data-quick-query="AK-47">AK-47</button><button type="button" data-quick-query="AWP">AWP</button><button type="button" data-quick-query="Knife">Ножі</button><button type="button" data-quick-query="Gloves">Рукавички</button>
+            </div></div>
+            <div class="quick-search-foot"><span>Відкрити пошук <kbd>Ctrl</kbd> + <kbd>K</kbd></span><span>Закрити <kbd>Esc</kbd></span></div>
+        </div>
+    </dialog>
+
+    <button id="page-top-button" class="page-top-button" type="button" aria-label="Повернутися нагору" aria-hidden="true" tabindex="-1">↑</button>
+
     <script>
         const mobileMenuButton = document.getElementById('mobile-menu-button');
         const mobileMenu = document.getElementById('mobile-menu');
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeToggleIcon = document.getElementById('theme-toggle-icon');
+        const themeToggleLabel = document.getElementById('theme-toggle-label');
+        const updateThemeToggle = () => {
+            const isDark = document.documentElement.dataset.theme === 'dark';
+            themeToggle.setAttribute('aria-pressed', String(isDark));
+            themeToggle.setAttribute('aria-label', isDark ? 'Увімкнути світлу тему' : 'Увімкнути темну тему');
+            themeToggleIcon.textContent = isDark ? '☀' : '☾';
+            themeToggleLabel.textContent = isDark ? 'Світла тема' : 'Темна тема';
+        };
+        updateThemeToggle();
+        themeToggle.addEventListener('click', () => {
+            const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.dataset.theme = nextTheme;
+            try { localStorage.setItem('loq-theme', nextTheme); } catch (_) { /* Тема лишиться до закриття сторінки. */ }
+            updateThemeToggle();
+        });
+
+        const quickSearchDialog = document.getElementById('quick-search-dialog');
+        const quickSearchInput = document.getElementById('quick-search-input');
+        const quickSearchOpenButton = document.getElementById('quick-search-open');
+        const openQuickSearch = () => {
+            if (quickSearchDialog.open) return;
+            quickSearchDialog.showModal();
+            window.requestAnimationFrame(() => quickSearchInput.focus());
+        };
+        quickSearchOpenButton.addEventListener('click', openQuickSearch);
+        document.getElementById('quick-search-close').addEventListener('click', () => quickSearchDialog.close());
+        quickSearchDialog.addEventListener('click', (event) => {
+            if (event.target === quickSearchDialog) quickSearchDialog.close();
+        });
+        quickSearchDialog.querySelectorAll('[data-quick-query]').forEach((button) => {
+            button.addEventListener('click', () => {
+                quickSearchInput.value = button.dataset.quickQuery;
+                quickSearchInput.form.requestSubmit();
+            });
+        });
+        document.addEventListener('keydown', (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                openQuickSearch();
+            }
+        });
+
+        const progressFill = document.getElementById('page-progress-fill');
+        const pageTopButton = document.getElementById('page-top-button');
+        const updatePageScroll = () => {
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
+            progressFill.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
+            const showTopButton = window.scrollY > 420;
+            pageTopButton.classList.toggle('is-visible', showTopButton);
+            pageTopButton.setAttribute('aria-hidden', String(!showTopButton));
+            pageTopButton.tabIndex = showTopButton ? 0 : -1;
+        };
+        window.addEventListener('scroll', updatePageScroll, { passive: true });
+        window.addEventListener('resize', updatePageScroll);
+        updatePageScroll();
+        pageTopButton.addEventListener('click', () => {
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        });
 
         mobileMenuButton.addEventListener('click', () => {
             const isOpen = mobileMenuButton.classList.toggle('open');

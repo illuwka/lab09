@@ -14,6 +14,11 @@
     .favorite-action { width: 100%; border: 1px solid #e0e3e9; border-radius: 6px; background: #fffde5; padding: 9px 12px; color: #454957; font-size: 13px; font-weight: 700; cursor: pointer; }
     .favorite-action:hover { border-color: #f4e500; background: #fff9a8; }
     .favorite-order { margin-top: 10px; border-radius: 6px; background: #f4e500; padding: 11px 14px; color: #17191a; font-size: 14px; font-weight: 700; text-align: center; text-decoration: none; }
+    html[data-theme="dark"] .favorite-card { border-color: #383b44; background: #202127; }
+    html[data-theme="dark"] .favorite-card img { background: #292b32; }
+    html[data-theme="dark"] .favorite-weapon { color: #aeb2bd; }
+    html[data-theme="dark"] .favorite-skin, html[data-theme="dark"] .favorite-price { color: #f0f1f4; }
+    html[data-theme="dark"] .favorite-action { border-color: #41444e; color: #e1e2e7; background: #34311b; }
     @media (max-width: 1000px) { .favorite-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 700px) { .favorite-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
     @media (max-width: 430px) { .favorite-grid { grid-template-columns: 1fr; } }
